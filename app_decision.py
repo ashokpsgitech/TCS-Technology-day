@@ -1,0 +1,703 @@
+"""
+BankPulse AI - Decision Engine & Simulator Interactive UI (Member 3)
+A modern, enterprise-grade Streamlit application for Evidence-Driven Product Prioritization,
+What-If Intervention Simulation, Dynamic Incident Reprioritization, Human Overrides, and Closed-Loop Outcome Learning.
+"""
+
+import streamlit as st
+import pandas as pd
+import numpy as np
+import plotly.express as px
+import plotly.graph_objects as go
+import json
+import os
+import sys
+from datetime import datetime, timezone
+
+# Ensure workspace root is in pythonpath
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
+
+from shared.schemas import (
+    CustomerIssue,
+    EvidenceResult,
+    RCAResult,
+    ImpactAssessment,
+    PrioritizedIssue,
+    Intervention,
+    SimulationInput,
+    SimulationResult,
+    Outcome,
+    HumanOverride,
+)
+from shared.constants import (
+    CustomerJourney,
+    FailureDomain,
+    InterventionStatus,
+    DISCLAIMER_SYNTHETIC,
+    DEFAULT_COST_PER_SUPPORT_CONTACT_INR,
+    DEFAULT_STORY_POINT_COST_INR,
+)
+from member3_decision.impact import calculate_business_impact
+from member3_decision.prioritization import (
+    generate_priority_backlog,
+    calculate_priority,
+    apply_human_override,
+    format_inr,
+)
+from member3_decision.interventions import generate_intervention, generate_all_interventions
+from member3_decision.simulation import simulate_intervention
+from member3_decision.outcomes import measure_outcome
+from member3_decision.learning import HistoricalLearningEngine
+
+# ==========================================
+# PAGE CONFIG & ENTERPRISE STYLING
+# ==========================================
+st.set_page_config(
+    page_title="BankPulse AI — Decision Engine & Simulator",
+    page_icon="🏦",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+st.markdown("""
+<style>
+    /* Sleek Modern Fintech Dark Palette */
+    .stApp {
+        background-color: #0B0F19;
+        color: #E2E8F0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    
+    /* Card Containers */
+    .metric-card {
+        background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    .metric-title {
+        color: #94A3B8;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+    .metric-value {
+        color: #F8FAFC;
+        font-size: 1.7rem;
+        font-weight: 700;
+    }
+    .metric-sub {
+        color: #38BDF8;
+        font-size: 0.8rem;
+        margin-top: 4px;
+    }
+    
+    /* Issue Pill Badges */
+    .badge-rank {
+        background-color: #3B82F6;
+        color: white;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+    .badge-evi {
+        background-color: rgba(16, 185, 129, 0.15);
+        color: #10B981;
+        border: 1px solid #10B981;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .badge-domain {
+        background-color: rgba(99, 102, 241, 0.15);
+        color: #818CF8;
+        border: 1px solid #6366F1;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .badge-var {
+        background-color: rgba(245, 158, 11, 0.15);
+        color: #F59E0B;
+        border: 1px solid #F59E0B;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .badge-override {
+        background-color: rgba(239, 68, 68, 0.2);
+        color: #EF4444;
+        border: 1px solid #EF4444;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+    
+    /* Disclaimer footer */
+    .synthetic-disclaimer {
+        background-color: #1E293B;
+        border-left: 4px solid #38BDF8;
+        padding: 10px 16px;
+        border-radius: 6px;
+        color: #94A3B8;
+        font-size: 0.82rem;
+        margin-top: 20px;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+
+# ==========================================
+# STATE INITIALIZATION
+# ==========================================
+def load_base_data():
+    input_path = "data/synthetic/mock_member3_inputs.json"
+    with open(input_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+if "base_data" not in st.session_state:
+    st.session_state.base_data = load_base_data()
+
+if "active_incident" not in st.session_state:
+    st.session_state.active_incident = None
+
+if "overrides" not in st.session_state:
+    st.session_state.overrides = []
+
+if "learning_engine" not in st.session_state:
+    st.session_state.learning_engine = HistoricalLearningEngine()
+
+
+# ==========================================
+# DATA RECALCULATION PIPELINE
+# ==========================================
+def compute_current_state():
+    data = st.session_state.base_data
+    issues = [dict(i) for i in data["issues"]]
+    evidence_list = [dict(e) for e in data["evidence"]]
+    rca_list = [dict(r) for r in data["rca"]]
+    incidents = data.get("incidents", {})
+
+    # Apply incident mutations if active
+    if st.session_state.active_incident and st.session_state.active_incident in incidents:
+        inc = incidents[st.session_state.active_incident]
+        tid = inc["target_issue_id"]
+        for iss in issues:
+            if iss["issue_id"] == tid:
+                iss["feedback_count"] += inc["injected_feedback_count"]
+        for ev in evidence_list:
+            if ev["issue_id"] == tid:
+                ev["matching_events"] += inc["injected_matching_events"]
+                ev["evi"] = 92.5
+        for rca in rca_list:
+            if rca["issue_id"] == tid:
+                rca["confidence"] = inc["injected_confidence"]
+
+    # Compute impacts
+    ev_map = {e["issue_id"]: e for e in evidence_list}
+    impact_results = []
+    for iss in issues:
+        ev = ev_map.get(iss["issue_id"])
+        impact = calculate_business_impact(issue=iss, evidence=ev)
+        impact_results.append(impact)
+
+    # Compute prioritized backlog
+    backlog = generate_priority_backlog(
+        issues=issues,
+        evidence_list=evidence_list,
+        rca_list=rca_list,
+        impact_list=impact_results,
+        overrides=st.session_state.overrides if st.session_state.overrides else None,
+    )
+
+    # Generate interventions
+    interventions = generate_all_interventions(backlog=backlog, rca_list=rca_list)
+
+    return {
+        "issues": issues,
+        "evidence": evidence_list,
+        "rca": rca_list,
+        "impacts": impact_results,
+        "backlog": backlog,
+        "interventions": interventions,
+    }
+
+
+state_data = compute_current_state()
+backlog = state_data["backlog"]
+interventions = state_data["interventions"]
+impacts = state_data["impacts"]
+
+
+# ==========================================
+# HEADER & KPI OVERVIEW
+# ==========================================
+col_h1, col_h2 = st.columns([3, 1])
+with col_h1:
+    st.title("🏦 BankPulse AI — Decision Engine & Simulator")
+    st.caption("Evidence-Driven Customer Feedback to Product Action Engine • **Member 3 Workspace**")
+
+with col_h2:
+    if st.session_state.active_incident:
+        st.error(f"🚨 ACTIVE INCIDENT: {st.session_state.active_incident}")
+    else:
+        st.success("🟢 System Telemetry: Baseline Normal")
+
+# Executive Metric Ribbon
+total_var = sum(b.value_at_risk_inr for b in backlog)
+high_conf_count = sum(1 for b in backlog if b.evidence_confidence >= 0.80)
+total_customers = sum(b.affected_customers for b in backlog)
+avg_multiplier = np.mean([b.recurrence_multiplier for b in backlog])
+
+c1, c2, c3, c4, c5 = st.columns(5)
+with c1:
+    st.markdown(f"""
+    <div class="metric-card">
+        <div class="metric-title">Total Value-at-Risk</div>
+        <div class="metric-value">{format_inr(total_var)}</div>
+        <div class="metric-sub">Across 5 Active Issues</div>
+    </div>
+    """, unsafe_allow_html=True)
+with c2:
+    st.markdown(f"""
+    <div class="metric-card">
+        <div class="metric-title">High-Confidence RCAs</div>
+        <div class="metric-value">{high_conf_count} / {len(backlog)}</div>
+        <div class="metric-sub">≥80% Operational Proof</div>
+    </div>
+    """, unsafe_allow_html=True)
+with c3:
+    st.markdown(f"""
+    <div class="metric-card">
+        <div class="metric-title">Affected Customers</div>
+        <div class="metric-value">{total_customers}</div>
+        <div class="metric-sub">Unique Deduplicated</div>
+    </div>
+    """, unsafe_allow_html=True)
+with c4:
+    st.markdown(f"""
+    <div class="metric-card">
+        <div class="metric-title">Avg Recurrence</div>
+        <div class="metric-value">{avg_multiplier:.1f}x</div>
+        <div class="metric-sub">Cross-Channel Spread</div>
+    </div>
+    """, unsafe_allow_html=True)
+with c5:
+    st.markdown(f"""
+    <div class="metric-card">
+        <div class="metric-title">Learning Memory</div>
+        <div class="metric-value">{len(st.session_state.learning_engine.history)} Case Studies</div>
+        <div class="metric-sub">Avg Resolution: 72%</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+st.write("")
+
+# ==========================================
+# MAIN APPLICATION TABS
+# ==========================================
+tab_backlog, tab_simulator, tab_incident, tab_overrides, tab_outcomes = st.tabs([
+    "🎯 Prioritized Action Backlog",
+    "🔮 What-If Intervention Simulator",
+    "🔴 Live Incident Spiker & Re-ranking",
+    "✍️ Governance & Human Overrides",
+    "🔄 Closed-Loop Outcomes & Learning",
+])
+
+
+# =============================================================================
+# TAB 1: PRIORITIZED ACTION BACKLOG & EXPLAINABILITY
+# =============================================================================
+with tab_backlog:
+    st.subheader("Ranked Intervention Backlog")
+    st.markdown("""
+    Issues are ranked deterministically by:
+    $$\\text{Priority Score} = \\frac{\\text{Normalized VaR} \\times \\text{Severity} \\times \\text{Recurrence Multiplier} \\times \\text{Confidence} \\times \\text{Effectiveness}}{\\text{Engineering Effort (SP)}}$$
+    """)
+
+    for item in backlog:
+        override_label = '<span class="badge-override">MANUALLY OVERRIDDEN</span>' if item.is_overridden else ''
+        with st.container():
+            st.markdown(f"""
+            <div style="background-color: #1E293B; border-radius: 10px; border: 1px solid #334155; padding: 16px; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span class="badge-rank">#{item.rank}</span>
+                        <span style="font-size: 1.15rem; font-weight: 700; margin-left: 10px; color: #F8FAFC;">{item.issue_name}</span>
+                        <span style="margin-left: 10px;">{override_label}</span>
+                    </div>
+                    <div>
+                        <span class="badge-var">VaR: {format_inr(item.value_at_risk_inr)}</span>
+                        <span class="badge-evi" style="margin-left: 6px;">EVI: {item.evi:.1f}% ({int(item.evidence_confidence * 100)}% Conf)</span>
+                        <span class="badge-domain" style="margin-left: 6px;">{item.failure_domain}</span>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.85rem; color: #94A3B8;">
+                    <span><b>Journey:</b> {item.journey} &bull; <b>Product:</b> {item.product} ({item.feature})</span>
+                    <span><b>Effort:</b> {item.engineering_effort_sp} SP &bull; <b>Owner:</b> <span style="color:#38BDF8;">{item.owner}</span> &bull; <b>Score:</b> <span style="color:#10B981; font-weight:700;">{item.priority_score:.2f}</span></span>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            with st.expander(f"🔍 Explainability & Details for #{item.rank} ({item.issue_id})", expanded=(item.rank == 1)):
+                col_e1, col_e2 = st.columns([3, 2])
+                with col_e1:
+                    st.markdown("#### 💡 Why is this ranked here?")
+                    st.info(item.why_ranked_here)
+                    
+                    st.markdown("#### ⚡ Sensitivity Triggers")
+                    st.write("**What could move it UP?**")
+                    for up_trig in item.what_could_move_it_up[:2]:
+                        st.markdown(f"- 🔺 {up_trig}")
+                    st.write("**What could move it DOWN?**")
+                    for down_trig in item.what_could_move_it_down[:2]:
+                        st.markdown(f"- 🔻 {down_trig}")
+
+                with col_e2:
+                    st.markdown("#### 📐 Priority Score Breakdown")
+                    bd = item.score_breakdown
+                    st.json({
+                        "Raw Value-at-Risk": format_inr(bd.raw_var_inr),
+                        "Normalized VaR (0-100)": bd.normalized_var,
+                        "Severity (1-5)": bd.severity,
+                        "Recurrence Multiplier": f"{bd.recurrence_multiplier:.1f}x",
+                        "Evidence Confidence": f"{int(bd.evidence_confidence * 100)}%",
+                        "Expected Effectiveness": f"{int(bd.expected_effectiveness * 100)}%",
+                        "Engineering Effort": f"{bd.engineering_effort_sp} SP",
+                        "Final Priority Score": bd.priority_score,
+                    })
+
+                    # Find corresponding intervention
+                    matched_inv = next((inv for inv in interventions if inv.issue_id == item.issue_id), None)
+                    if matched_inv:
+                        st.markdown("#### 🛠 Recommended Action Proposal")
+                        st.markdown(f"**{matched_inv.title}**")
+                        st.caption(f"Fix: {matched_inv.recommended_fix}")
+                        st.caption(f"Target KPI: `{matched_inv.target_kpi}`")
+
+
+# =============================================================================
+# TAB 2: WHAT-IF INTERVENTION SIMULATOR
+# =============================================================================
+with tab_simulator:
+    st.subheader("🔮 What-If Intervention Simulator")
+    st.markdown("Evaluate the projected financial, customer, and backlog impact of remediating any issue.")
+
+    sim_col1, sim_col2 = st.columns([1, 2])
+
+    with sim_col1:
+        st.markdown("### 🎛 Simulation Controls")
+        
+        issue_options = {f"#{b.rank} - {b.issue_name} ({b.issue_id})": b.issue_id for b in backlog}
+        selected_label = st.selectbox("Target Issue to Remediate:", list(issue_options.keys()))
+        selected_issue_id = issue_options[selected_label]
+
+        reduction_pct = st.slider(
+            "Expected Issue Reduction (%):",
+            min_value=10,
+            max_value=95,
+            value=60,
+            step=5,
+            help="Projected percentage reduction in customer failures/complaints after fix is deployed.",
+        )
+
+        effort_sp = st.slider(
+            "Engineering Effort (Story Points):",
+            min_value=1,
+            max_value=13,
+            value=5,
+            step=1,
+            help="Story points required by the assigned engineering team.",
+        )
+
+        impl_days = st.slider(
+            "Target Implementation Time (Days):",
+            min_value=1,
+            max_value=30,
+            value=7,
+            step=1,
+        )
+
+    # Execute simulation
+    sim_result = simulate_intervention(
+        issue_id=selected_issue_id,
+        backlog=backlog,
+        expected_reduction_pct=float(reduction_pct),
+        effort_story_points=effort_sp,
+        implementation_days=impl_days,
+    )
+
+    with sim_col2:
+        st.markdown("### 📊 Projected Simulation Outcomes")
+        
+        res_c1, res_c2, res_c3 = st.columns(3)
+        with res_c1:
+            st.metric(
+                label="Avoided Value-at-Risk",
+                value=format_inr(sim_result.potential_exposure_avoided_inr),
+                delta=f"-{reduction_pct}% Exposure",
+            )
+        with res_c2:
+            st.metric(
+                label="Support Cost Saved",
+                value=format_inr(sim_result.support_cost_saved_inr),
+                delta=f"-{sim_result.support_contacts_avoided} contacts",
+            )
+        with res_c3:
+            st.metric(
+                label="Estimated ROI",
+                value=f"{sim_result.estimated_roi_multiplier:.1f}x",
+                delta=f"Benefit vs {format_inr(sim_result.engineering_cost_inr)} Dev Cost",
+            )
+
+        # Before vs After Comparison Card
+        st.markdown(f"""
+        <div style="background-color: #1E293B; border: 1px solid #334155; border-radius: 8px; padding: 16px; margin: 16px 0;">
+            <div style="display: flex; justify-content: space-around; text-align: center;">
+                <div>
+                    <div style="color: #94A3B8; font-size: 0.85rem;">CURRENT BACKLOG RANK</div>
+                    <div style="color: #F8FAFC; font-size: 2rem; font-weight: 700;">#{sim_result.current_rank}</div>
+                    <div style="color: #EF4444; font-size: 0.85rem;">Priority Score: {sim_result.current_priority_score:.2f}</div>
+                </div>
+                <div style="font-size: 2.2rem; color: #38BDF8; display: flex; align-items: center;">➔</div>
+                <div>
+                    <div style="color: #94A3B8; font-size: 0.85rem;">PROJECTED RANK AFTER FIX</div>
+                    <div style="color: #10B981; font-size: 2rem; font-weight: 700;">#{sim_result.projected_rank}</div>
+                    <div style="color: #10B981; font-size: 0.85rem;">New Score: {sim_result.projected_priority_score:.2f}</div>
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        # Plotly Waterfall / Comparison Chart
+        fig = go.Figure()
+        fig.add_trace(go.Bar(
+            name="Current VaR",
+            x=["Current State", "Simulated Fix", "Projected State"],
+            y=[sim_result.current_var_inr, 0, 0],
+            marker_color="#EF4444",
+        ))
+        fig.add_trace(go.Bar(
+            name="Avoided Exposure",
+            x=["Current State", "Simulated Fix", "Projected State"],
+            y=[0, sim_result.potential_exposure_avoided_inr, 0],
+            marker_color="#10B981",
+        ))
+        fig.add_trace(go.Bar(
+            name="Remaining VaR",
+            x=["Current State", "Simulated Fix", "Projected State"],
+            y=[0, 0, sim_result.projected_var_inr],
+            marker_color="#38BDF8",
+        ))
+        fig.update_layout(
+            title=f"Financial Exposure Mitigation ({reduction_pct}% Fix)",
+            template="plotly_dark",
+            barmode="group",
+            height=280,
+            margin=dict(l=20, r=20, t=40, b=20),
+            yaxis_title="INR (₹)",
+        )
+        st.plotly_chart(fig, use_container_width=True)
+
+
+# =============================================================================
+# TAB 3: LIVE OPERATIONAL INCIDENT SPIKER
+# =============================================================================
+with tab_incident:
+    st.subheader("🔴 Live Operational Incident Simulator")
+    st.markdown("Inject realistic production incidents to observe how BankPulse AI dynamically detects shifts and reprioritizes the backlog.")
+
+    col_btn1, col_btn2, col_btn3 = st.columns(3)
+
+    with col_btn1:
+        if st.button("🔴 Simulate SMS OTP Outage", use_container_width=True):
+            st.session_state.active_incident = "OTP_GATEWAY_FAILURE"
+            st.rerun()
+
+    with col_btn2:
+        if st.button("🔴 Simulate NPCI UPI Switch Outage", use_container_width=True):
+            st.session_state.active_incident = "NPCI_UPI_OUTAGE"
+            st.rerun()
+
+    with col_btn3:
+        if st.button("🔄 Reset Baseline Telemetry", use_container_width=True):
+            st.session_state.active_incident = None
+            st.rerun()
+
+    if st.session_state.active_incident:
+        inc_data = st.session_state.base_data["incidents"][st.session_state.active_incident]
+        st.warning(f"🚨 **Incident Injected:** {inc_data['name']}")
+        st.info(f"⚡ **Dynamic Reprioritization Explanation:** {inc_data['explanation']}")
+    else:
+        st.success("🟢 Operating in baseline conditions. Click an incident button above to inject telemetry anomalies.")
+
+    # Display Current vs Baseline Comparison Table
+    st.markdown("#### Real-time Backlog Movement")
+    df_rows = []
+    for item in backlog:
+        df_rows.append({
+            "Rank": f"#{item.rank}",
+            "Issue ID": item.issue_id,
+            "Issue Name": item.issue_name,
+            "Product": item.product,
+            "Domain": item.failure_domain,
+            "EVI": f"{item.evi:.1f}%",
+            "Confidence": f"{int(item.evidence_confidence * 100)}%",
+            "Value-at-Risk": format_inr(item.value_at_risk_inr),
+            "Score": f"{item.priority_score:.2f}",
+            "Status": "🚨 SURGED TO #1" if item.rank == 1 and st.session_state.active_incident else "Normal",
+        })
+    st.dataframe(pd.DataFrame(df_rows), use_container_width=True, hide_index=True)
+
+
+# =============================================================================
+# TAB 4: HUMAN OVERRIDES & GOVERNANCE AUDIT LOG
+# =============================================================================
+with tab_overrides:
+    st.subheader("✍️ Human-in-the-Loop Governance & Overrides")
+    st.markdown("BankPulse AI maintains strict human oversight. Product Leaders and Compliance Officers can override mathematical rankings with mandatory justification audit logging.")
+
+    col_ov1, col_ov2 = st.columns([1, 1])
+
+    with col_ov1:
+        st.markdown("### 📝 Apply Priority Override")
+        with st.form("override_form"):
+            ov_issue_options = {f"#{b.rank} - {b.issue_name} ({b.issue_id})": b.issue_id for b in backlog}
+            ov_selected_label = st.selectbox("Select Issue to Override:", list(ov_issue_options.keys()))
+            ov_issue_id = ov_issue_options[ov_selected_label]
+
+            new_target_rank = st.number_input("New Target Rank:", min_value=1, max_value=len(backlog), value=1)
+            reason_category = st.selectbox("Justification Category:", [
+                "RBI Regulatory & Audit Mandate",
+                "Strategic Enterprise Partner Escalation",
+                "Executive / CEO Escalation",
+                "Severe Brand Reputation Exposure",
+                "Contractual SLA Breach Imminent",
+            ])
+            custom_notes = st.text_input("Specific Notes / Case Reference:", "Immediate remediation mandated for Q3 audit compliance.")
+            author_name = st.text_input("Approver / Author Name:", "Lead Compliance Officer")
+
+            submitted = st.form_submit_button("Submit & Apply Override")
+            if submitted:
+                st.session_state.overrides = apply_human_override(
+                    backlog=backlog,
+                    issue_id=ov_issue_id,
+                    new_rank=int(new_target_rank),
+                    reason=f"{reason_category}: {custom_notes}",
+                    author=author_name,
+                )
+                # Keep override details
+                st.success(f"Successfully overridden {ov_issue_id} to Rank #{new_target_rank}!")
+                st.rerun()
+
+    with col_ov2:
+        st.markdown("### 📜 Audit Log of Active Overrides")
+        active_overrides = [b.override_details for b in backlog if b.is_overridden and b.override_details]
+        
+        if active_overrides:
+            for ov in active_overrides:
+                st.markdown(f"""
+                <div style="background-color: #1E293B; border-left: 4px solid #EF4444; padding: 12px; margin-bottom: 10px; border-radius: 4px;">
+                    <div style="font-weight: 700; color: #F8FAFC;">Issue: {ov.issue_id} &bull; Overridden: #{ov.original_rank} ➔ #{ov.override_rank}</div>
+                    <div style="font-size: 0.85rem; color: #38BDF8; margin-top: 4px;"><b>Author:</b> {ov.author} &bull; <b>Timestamp:</b> {ov.timestamp[:19]}</div>
+                    <div style="font-size: 0.85rem; color: #E2E8F0; margin-top: 4px;"><b>Reason:</b> {ov.reason}</div>
+                </div>
+                """, unsafe_allow_html=True)
+                
+            if st.button("Clear All Overrides"):
+                st.session_state.overrides = []
+                st.rerun()
+        else:
+            st.info("No active human overrides. System is operating 100% on mathematical priority scores.")
+
+
+# =============================================================================
+# TAB 5: CLOSED-LOOP OUTCOMES & AI LEARNING LOOP
+# =============================================================================
+with tab_outcomes:
+    st.subheader("🔄 Closed-Loop Outcome Measurement & AI Learning")
+    st.markdown("Verify whether implemented fixes actually resolved customer pain points, and feed empirical outcomes into the AI Learning Memory Store.")
+
+    col_out1, col_out2 = st.columns([1, 1])
+
+    with col_out1:
+        st.markdown("### 🧪 Measure Implemented Fix")
+        with st.form("outcome_form"):
+            inv_choices = {f"{inv.title} ({inv.intervention_id})": inv for inv in interventions}
+            selected_inv_label = st.selectbox("Select Implemented Intervention:", list(inv_choices.keys()))
+            target_inv = inv_choices[selected_inv_label]
+
+            pre_metric_val = st.number_input("Pre-Intervention Metric (e.g. Complaints/mo or Failures):", value=1284.0)
+            post_metric_val = st.number_input("Post-Intervention Metric (Actual Measured):", value=472.0)
+            target_metric_val = st.number_input("Target KPI Metric Goal:", value=642.0)
+
+            measured_btn = st.form_submit_button("Record & Validate Outcome")
+            if measured_btn:
+                outcome_obj = measure_outcome(
+                    intervention=target_inv,
+                    pre_metric=pre_metric_val,
+                    post_metric=post_metric_val,
+                    target_metric=target_metric_val,
+                )
+                
+                # Save to learning history
+                st.session_state.learning_engine.record_outcome(
+                    outcome=outcome_obj,
+                    intervention=target_inv,
+                    issue=next(b for b in backlog if b.issue_id == target_inv.issue_id),
+                )
+                
+                if outcome_obj.status == InterventionStatus.VALIDATED.value:
+                    st.success(f"✅ {outcome_obj.learning_insight}")
+                elif outcome_obj.status == InterventionStatus.PARTIALLY_EFFECTIVE.value:
+                    st.warning(f"⚠️ {outcome_obj.learning_insight}")
+                else:
+                    st.error(f"❌ {outcome_obj.learning_insight}")
+
+    with col_out2:
+        st.markdown("### 🧠 AI Historical Memory & Precedents")
+        hist_records = st.session_state.learning_engine.history
+        
+        hist_df_rows = []
+        for h in hist_records[-6:]:
+            hist_df_rows.append({
+                "Precedent": h.issue_type,
+                "Domain": h.failure_domain,
+                "Fix Strategy": h.intervention_type[:30] + "...",
+                "Effort": f"{h.effort_sp} SP",
+                "Actual Res": f"{int(h.actual_effectiveness * 100)}%",
+                "Status": h.outcome_status,
+            })
+        st.dataframe(pd.DataFrame(hist_df_rows), use_container_width=True, hide_index=True)
+
+        # Calibrated Prediction for UPI
+        calib = st.session_state.learning_engine.calibrate_effectiveness(
+            journey="Fund Transfer & Payments",
+            failure_domain="External Dependency",
+            product="UPI",
+        )
+        st.markdown(f"""
+        <div style="background-color: #1E293B; border: 1px solid #334155; border-radius: 6px; padding: 12px; margin-top: 10px;">
+            <div style="color: #38BDF8; font-weight: 700;">AI Calibration for Fund Transfer / UPI:</div>
+            <div style="font-size: 0.85rem; color: #E2E8F0; margin-top: 4px;">{calib['learning_insight']}</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+
+# ==========================================
+# FOOTER
+# ==========================================
+st.markdown(f"""
+<div class="synthetic-disclaimer">
+    <b>Enterprise Notice:</b> {DISCLAIMER_SYNTHETIC}
+    <br>BankPulse AI Decision Engine is designed with privacy, auditability, mathematical determinism, and human oversight.
+</div>
+""", unsafe_allow_html=True)
