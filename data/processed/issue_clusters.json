@@ -1,0 +1,237 @@
+[
+  {
+    "issue_id": "ISS-001",
+    "issue_name": "Payee Beneficiary Activation Delay",
+    "feedback_ids": [
+      "FB-0007",
+      "FB-0027"
+    ],
+    "channels": [
+      "zendesk",
+      "ivr"
+    ],
+    "journey": "Fund Transfer & Payments",
+    "product": "IMPS / NEFT",
+    "feature": "OTP / SMS Verification",
+    "recurrence_score": 2.0
+  },
+  {
+    "issue_id": "ISS-002",
+    "issue_name": "OTP SMS Verification Delayed",
+    "feedback_ids": [
+      "FB-0001",
+      "FB-0010",
+      "FB-0017"
+    ],
+    "channels": [
+      "zendesk"
+    ],
+    "journey": "Authentication & Security",
+    "product": "Mobile Banking App",
+    "feature": "OTP / SMS Verification",
+    "recurrence_score": 3.0
+  },
+  {
+    "issue_id": "ISS-003",
+    "issue_name": "UPI Transaction Timeout / Failure",
+    "feedback_ids": [
+      "FB-0005",
+      "FB-0012",
+      "FB-0021",
+      "FB-0022",
+      "FB-0025"
+    ],
+    "channels": [
+      "play_store",
+      "zendesk",
+      "ivr"
+    ],
+    "journey": "Fund Transfer & Payments",
+    "product": "UPI",
+    "feature": "Transaction Timeout Handling",
+    "recurrence_score": 5.0
+  },
+  {
+    "issue_id": "ISS-004",
+    "issue_name": "Lost Card Blocking Failure",
+    "feedback_ids": [
+      "FB-0009",
+      "FB-0019"
+    ],
+    "channels": [
+      "play_store",
+      "zendesk"
+    ],
+    "journey": "Cards & Wallets",
+    "product": "Debit Card",
+    "feature": "OTP / SMS Verification",
+    "recurrence_score": 2.0
+  },
+  {
+    "issue_id": "ISS-005",
+    "issue_name": "Daily Transaction Limit Exceeded",
+    "feedback_ids": [
+      "FB-0024",
+      "FB-0030"
+    ],
+    "channels": [
+      "play_store",
+      "zendesk"
+    ],
+    "journey": "Fund Transfer & Payments",
+    "product": "UPI",
+    "feature": "Transaction Timeout Handling",
+    "recurrence_score": 2.0
+  },
+  {
+    "issue_id": "ISS-006",
+    "issue_name": "Disputed Hidden Charges / Fees",
+    "feedback_ids": [
+      "FB-0023",
+      "FB-0026",
+      "FB-0029"
+    ],
+    "channels": [
+      "play_store",
+      "zendesk"
+    ],
+    "journey": "Account Services",
+    "product": "Mobile Banking App",
+    "feature": "Balance Check",
+    "recurrence_score": 3.0
+  },
+  {
+    "issue_id": "ISS-007",
+    "issue_name": "Lost Card Blocking Failure",
+    "feedback_ids": [
+      "FB-0011"
+    ],
+    "channels": [
+      "ivr"
+    ],
+    "journey": "Cards & Wallets",
+    "product": "Debit Card",
+    "feature": "OTP / SMS Verification",
+    "recurrence_score": 1.0
+  },
+  {
+    "issue_id": "ISS-008",
+    "issue_name": "OTP SMS Verification Delayed",
+    "feedback_ids": [
+      "FB-0004",
+      "FB-0014"
+    ],
+    "channels": [
+      "play_store",
+      "ivr"
+    ],
+    "journey": "Authentication & Security",
+    "product": "Mobile Banking App",
+    "feature": "OTP / SMS Verification",
+    "recurrence_score": 2.0
+  },
+  {
+    "issue_id": "ISS-009",
+    "issue_name": "Daily Transaction Limit Exceeded",
+    "feedback_ids": [
+      "FB-0002",
+      "FB-0008"
+    ],
+    "channels": [
+      "play_store",
+      "zendesk"
+    ],
+    "journey": "Fund Transfer & Payments",
+    "product": "UPI",
+    "feature": "Transaction Timeout Handling",
+    "recurrence_score": 2.0
+  },
+  {
+    "issue_id": "ISS-010",
+    "issue_name": "App Login Crash / Splash Screen Error",
+    "feedback_ids": [
+      "FB-0028"
+    ],
+    "channels": [
+      "zendesk"
+    ],
+    "journey": "Authentication & Security",
+    "product": "Mobile Banking App",
+    "feature": "Biometric Login",
+    "recurrence_score": 1.0
+  },
+  {
+    "issue_id": "ISS-011",
+    "issue_name": "Lost Card Blocking Failure",
+    "feedback_ids": [
+      "FB-0018",
+      "FB-0020"
+    ],
+    "channels": [
+      "zendesk",
+      "ivr"
+    ],
+    "journey": "Cards & Wallets",
+    "product": "Debit Card",
+    "feature": "OTP / SMS Verification",
+    "recurrence_score": 2.0
+  },
+  {
+    "issue_id": "ISS-012",
+    "issue_name": "Lost Card Blocking Failure",
+    "feedback_ids": [
+      "FB-0006"
+    ],
+    "channels": [
+      "zendesk"
+    ],
+    "journey": "Cards & Wallets",
+    "product": "Debit Card",
+    "feature": "OTP / SMS Verification",
+    "recurrence_score": 1.0
+  },
+  {
+    "issue_id": "ISS-013",
+    "issue_name": "App Login Crash / Splash Screen Error",
+    "feedback_ids": [
+      "FB-0013"
+    ],
+    "channels": [
+      "zendesk"
+    ],
+    "journey": "Authentication & Security",
+    "product": "Mobile Banking App",
+    "feature": "Biometric Login",
+    "recurrence_score": 1.0
+  },
+  {
+    "issue_id": "ISS-014",
+    "issue_name": "Lost Card Blocking Failure",
+    "feedback_ids": [
+      "FB-0016"
+    ],
+    "channels": [
+      "play_store"
+    ],
+    "journey": "Cards & Wallets",
+    "product": "Debit Card",
+    "feature": "OTP / SMS Verification",
+    "recurrence_score": 1.0
+  },
+  {
+    "issue_id": "ISS-015",
+    "issue_name": "Video KYC Document Rejection",
+    "feedback_ids": [
+      "FB-0003",
+      "FB-0015"
+    ],
+    "channels": [
+      "zendesk",
+      "ivr"
+    ],
+    "journey": "Account Services",
+    "product": "Mobile Banking App",
+    "feature": "Balance Check",
+    "recurrence_score": 2.0
+  }
+]

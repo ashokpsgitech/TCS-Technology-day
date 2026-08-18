@@ -1,0 +1,177 @@
+{
+  "ISS-001": {
+    "issue_id": "ISS-001",
+    "issue_name": "Payee Beneficiary Activation Delay",
+    "journey": "Fund Transfer & Payments",
+    "product": "IMPS / NEFT",
+    "feature": "OTP / SMS Verification",
+    "feedback_count": 2,
+    "channels": [
+      "zendesk",
+      "ivr"
+    ]
+  },
+  "ISS-002": {
+    "issue_id": "ISS-002",
+    "issue_name": "OTP SMS Verification Delayed",
+    "journey": "Authentication & Security",
+    "product": "Mobile Banking App",
+    "feature": "OTP / SMS Verification",
+    "feedback_count": 3,
+    "channels": [
+      "zendesk"
+    ]
+  },
+  "ISS-003": {
+    "issue_id": "ISS-003",
+    "issue_name": "UPI Transaction Timeout / Failure",
+    "journey": "Fund Transfer & Payments",
+    "product": "UPI",
+    "feature": "Transaction Timeout Handling",
+    "feedback_count": 5,
+    "channels": [
+      "play_store",
+      "zendesk",
+      "ivr"
+    ]
+  },
+  "ISS-004": {
+    "issue_id": "ISS-004",
+    "issue_name": "Lost Card Blocking Failure",
+    "journey": "Cards & Wallets",
+    "product": "Debit Card",
+    "feature": "OTP / SMS Verification",
+    "feedback_count": 2,
+    "channels": [
+      "play_store",
+      "zendesk"
+    ]
+  },
+  "ISS-005": {
+    "issue_id": "ISS-005",
+    "issue_name": "Daily Transaction Limit Exceeded",
+    "journey": "Fund Transfer & Payments",
+    "product": "UPI",
+    "feature": "Transaction Timeout Handling",
+    "feedback_count": 2,
+    "channels": [
+      "play_store",
+      "zendesk"
+    ]
+  },
+  "ISS-006": {
+    "issue_id": "ISS-006",
+    "issue_name": "Disputed Hidden Charges / Fees",
+    "journey": "Account Services",
+    "product": "Mobile Banking App",
+    "feature": "Balance Check",
+    "feedback_count": 3,
+    "channels": [
+      "play_store",
+      "zendesk"
+    ]
+  },
+  "ISS-007": {
+    "issue_id": "ISS-007",
+    "issue_name": "Lost Card Blocking Failure",
+    "journey": "Cards & Wallets",
+    "product": "Debit Card",
+    "feature": "OTP / SMS Verification",
+    "feedback_count": 1,
+    "channels": [
+      "ivr"
+    ]
+  },
+  "ISS-008": {
+    "issue_id": "ISS-008",
+    "issue_name": "OTP SMS Verification Delayed",
+    "journey": "Authentication & Security",
+    "product": "Mobile Banking App",
+    "feature": "OTP / SMS Verification",
+    "feedback_count": 2,
+    "channels": [
+      "play_store",
+      "ivr"
+    ]
+  },
+  "ISS-009": {
+    "issue_id": "ISS-009",
+    "issue_name": "Daily Transaction Limit Exceeded",
+    "journey": "Fund Transfer & Payments",
+    "product": "UPI",
+    "feature": "Transaction Timeout Handling",
+    "feedback_count": 2,
+    "channels": [
+      "play_store",
+      "zendesk"
+    ]
+  },
+  "ISS-010": {
+    "issue_id": "ISS-010",
+    "issue_name": "App Login Crash / Splash Screen Error",
+    "journey": "Authentication & Security",
+    "product": "Mobile Banking App",
+    "feature": "Biometric Login",
+    "feedback_count": 1,
+    "channels": [
+      "zendesk"
+    ]
+  },
+  "ISS-011": {
+    "issue_id": "ISS-011",
+    "issue_name": "Lost Card Blocking Failure",
+    "journey": "Cards & Wallets",
+    "product": "Debit Card",
+    "feature": "OTP / SMS Verification",
+    "feedback_count": 2,
+    "channels": [
+      "zendesk",
+      "ivr"
+    ]
+  },
+  "ISS-012": {
+    "issue_id": "ISS-012",
+    "issue_name": "Lost Card Blocking Failure",
+    "journey": "Cards & Wallets",
+    "product": "Debit Card",
+    "feature": "OTP / SMS Verification",
+    "feedback_count": 1,
+    "channels": [
+      "zendesk"
+    ]
+  },
+  "ISS-013": {
+    "issue_id": "ISS-013",
+    "issue_name": "App Login Crash / Splash Screen Error",
+    "journey": "Authentication & Security",
+    "product": "Mobile Banking App",
+    "feature": "Biometric Login",
+    "feedback_count": 1,
+    "channels": [
+      "zendesk"
+    ]
+  },
+  "ISS-014": {
+    "issue_id": "ISS-014",
+    "issue_name": "Lost Card Blocking Failure",
+    "journey": "Cards & Wallets",
+    "product": "Debit Card",
+    "feature": "OTP / SMS Verification",
+    "feedback_count": 1,
+    "channels": [
+      "play_store"
+    ]
+  },
+  "ISS-015": {
+    "issue_id": "ISS-015",
+    "issue_name": "Video KYC Document Rejection",
+    "journey": "Account Services",
+    "product": "Mobile Banking App",
+    "feature": "Balance Check",
+    "feedback_count": 2,
+    "channels": [
+      "zendesk",
+      "ivr"
+    ]
+  }
+}

@@ -1,0 +1,326 @@
+[
+  {
+    "id": "FB-0001",
+    "channel": "zendesk",
+    "timestamp": "2026-08-11T19:39:47.829675Z",
+    "text": "It says my phone number 9333555222 is not registered with the bank, which is wrong.",
+    "sanitized_text": "It says my phone number [REDACTED_PHONE] is not registered with the bank, which is wrong.",
+    "pii_detected": true,
+    "pii_types": [
+      "PHONE_NUMBER"
+    ],
+    "sanitization_count": 1
+  },
+  {
+    "id": "FB-0002",
+    "channel": "zendesk",
+    "timestamp": "2026-08-15T14:04:23.829675Z",
+    "text": "Transaction timed out and amount disappeared from bank account.",
+    "sanitized_text": "Transaction timed out and amount disappeared from bank account.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0003",
+    "channel": "zendesk",
+    "timestamp": "2026-08-15T17:42:09.829675Z",
+    "text": "Document verification rejected. Customer support is not helping.",
+    "sanitized_text": "Document verification rejected. Customer support is not helping.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0004",
+    "channel": "ivr",
+    "timestamp": "2026-08-12T21:05:15.829675Z",
+    "text": "I am trying to register, but I am not receiving any OTP on my mobile 7654321098.",
+    "sanitized_text": "I am trying to register, but I am not receiving any OTP on my mobile [REDACTED_PHONE].",
+    "pii_detected": true,
+    "pii_types": [
+      "PHONE_NUMBER"
+    ],
+    "sanitization_count": 1
+  },
+  {
+    "id": "FB-0005",
+    "channel": "play_store",
+    "timestamp": "2026-08-12T19:15:18.829675Z",
+    "text": "My phone recharge failed, but balance was deducted. UPI ID was deepak@okaxis.",
+    "sanitized_text": "My phone recharge failed, but balance was deducted. UPI ID was [REDACTED_UPI].",
+    "pii_detected": true,
+    "pii_types": [
+      "UPI_ID"
+    ],
+    "sanitization_count": 1
+  },
+  {
+    "id": "FB-0006",
+    "channel": "zendesk",
+    "timestamp": "2026-08-15T03:36:41.829675Z",
+    "text": "Blocking feature is not working. Very unsafe app!",
+    "sanitized_text": "Blocking feature is not working. Very unsafe app!",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0007",
+    "channel": "zendesk",
+    "timestamp": "2026-08-15T15:09:35.829675Z",
+    "text": "Getting error while adding beneficiary: activation OTP not coming.",
+    "sanitized_text": "Getting error while adding beneficiary: activation OTP not coming.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0008",
+    "channel": "play_store",
+    "timestamp": "2026-08-14T18:26:10.829675Z",
+    "text": "Transaction timed out and amount disappeared from bank account.",
+    "sanitized_text": "Transaction timed out and amount disappeared from bank account.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0009",
+    "channel": "play_store",
+    "timestamp": "2026-08-12T13:00:41.829675Z",
+    "text": "Lost my card and trying to block. App is stuck. Card last digits: 4321.",
+    "sanitized_text": "Lost my card and trying to block. App is stuck. Card last digits: 4321.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0010",
+    "channel": "zendesk",
+    "timestamp": "2026-08-15T19:07:09.829675Z",
+    "text": "OTP has not been sent to my registered number 9876543210 after multiple attempts.",
+    "sanitized_text": "OTP has not been sent to my registered number [REDACTED_PHONE] after multiple attempts.",
+    "pii_detected": true,
+    "pii_types": [
+      "PHONE_NUMBER"
+    ],
+    "sanitization_count": 1
+  },
+  {
+    "id": "FB-0011",
+    "channel": "ivr",
+    "timestamp": "2026-08-16T10:08:59.829675Z",
+    "text": "Unrecognized transaction of \u20b918427 on my credit card.",
+    "sanitized_text": "Unrecognized transaction of \u20b918427 on my credit card.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0012",
+    "channel": "zendesk",
+    "timestamp": "2026-08-14T10:38:12.829675Z",
+    "text": "Balance display is incorrect. It shows older balance even after transactions.",
+    "sanitized_text": "Balance display is incorrect. It shows older balance even after transactions.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0013",
+    "channel": "zendesk",
+    "timestamp": "2026-08-15T05:04:46.829675Z",
+    "text": "Fingerprint scanner prompt doesn't show up. Only password login works.",
+    "sanitized_text": "Fingerprint scanner prompt doesn't show up. Only password login works.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0014",
+    "channel": "play_store",
+    "timestamp": "2026-08-14T20:18:19.829675Z",
+    "text": "I am trying to register, but I am not receiving any OTP on my mobile 9444987654.",
+    "sanitized_text": "I am trying to register, but I am not receiving any OTP on my mobile [REDACTED_PHONE].",
+    "pii_detected": true,
+    "pii_types": [
+      "PHONE_NUMBER"
+    ],
+    "sanitization_count": 1
+  },
+  {
+    "id": "FB-0015",
+    "channel": "ivr",
+    "timestamp": "2026-08-11T15:53:24.829675Z",
+    "text": "Transaction rejected due to daily usage limit, but I have not sent anything today.",
+    "sanitized_text": "Transaction rejected due to daily usage limit, but I have not sent anything today.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0016",
+    "channel": "play_store",
+    "timestamp": "2026-08-18T10:58:38.829675Z",
+    "text": "Why is my UPI daily limit blocked? I only did one small transaction today.",
+    "sanitized_text": "Why is my UPI daily limit blocked? I only did one small transaction today.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0017",
+    "channel": "zendesk",
+    "timestamp": "2026-08-12T09:20:49.829675Z",
+    "text": "OTP has not been sent to my registered number 9988776655 after multiple attempts.",
+    "sanitized_text": "OTP has not been sent to my registered number [REDACTED_PHONE] after multiple attempts.",
+    "pii_detected": true,
+    "pii_types": [
+      "PHONE_NUMBER"
+    ],
+    "sanitization_count": 1
+  },
+  {
+    "id": "FB-0018",
+    "channel": "ivr",
+    "timestamp": "2026-08-16T12:59:19.829675Z",
+    "text": "Unable to disable international usage on my debit card.",
+    "sanitized_text": "Unable to disable international usage on my debit card.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0019",
+    "channel": "zendesk",
+    "timestamp": "2026-08-12T05:18:45.829675Z",
+    "text": "Lost my card and trying to block. App is stuck. Card last digits: 4321.",
+    "sanitized_text": "Lost my card and trying to block. App is stuck. Card last digits: 4321.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0020",
+    "channel": "zendesk",
+    "timestamp": "2026-08-13T09:21:45.829675Z",
+    "text": "Unable to disable international usage on my debit card.",
+    "sanitized_text": "Unable to disable international usage on my debit card.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0021",
+    "channel": "zendesk",
+    "timestamp": "2026-08-17T00:00:55.829675Z",
+    "text": "Recipient hasn't received money but balance reduced in account 777766665555.",
+    "sanitized_text": "Recipient hasn't received money but balance reduced in account [REDACTED_ACC].",
+    "pii_detected": true,
+    "pii_types": [
+      "ACCOUNT_NUMBER"
+    ],
+    "sanitization_count": 1
+  },
+  {
+    "id": "FB-0022",
+    "channel": "ivr",
+    "timestamp": "2026-08-14T17:08:24.829675Z",
+    "text": "UPI payment of 17437 to sanjay@okhdfcbank shows failed, but balance is reduced. Please resolve.",
+    "sanitized_text": "UPI payment of 17437 to [REDACTED_UPI] shows failed, but balance is reduced. Please resolve.",
+    "pii_detected": true,
+    "pii_types": [
+      "UPI_ID"
+    ],
+    "sanitization_count": 1
+  },
+  {
+    "id": "FB-0023",
+    "channel": "zendesk",
+    "timestamp": "2026-08-15T04:20:31.829675Z",
+    "text": "I was charged an extra fee of \u20b94008 on my account 999988887777 without explanation.",
+    "sanitized_text": "I was charged an extra fee of \u20b94008 on my account [REDACTED_ACC] without explanation.",
+    "pii_detected": true,
+    "pii_types": [
+      "ACCOUNT_NUMBER"
+    ],
+    "sanitization_count": 1
+  },
+  {
+    "id": "FB-0024",
+    "channel": "play_store",
+    "timestamp": "2026-08-14T12:41:38.829675Z",
+    "text": "Cannot transfer money. It says transaction limit reached.",
+    "sanitized_text": "Cannot transfer money. It says transaction limit reached.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0025",
+    "channel": "zendesk",
+    "timestamp": "2026-08-16T20:34:40.829675Z",
+    "text": "UPI payment of 44290 to sanjay@okhdfcbank shows failed, but balance is reduced. Please resolve.",
+    "sanitized_text": "UPI payment of 44290 to [REDACTED_UPI] shows failed, but balance is reduced. Please resolve.",
+    "pii_detected": true,
+    "pii_types": [
+      "UPI_ID"
+    ],
+    "sanitization_count": 1
+  },
+  {
+    "id": "FB-0026",
+    "channel": "zendesk",
+    "timestamp": "2026-08-12T18:14:09.829675Z",
+    "text": "Need to download PDF statement for my account 777766665555, but it doesn't download.",
+    "sanitized_text": "Need to download PDF statement for my account [REDACTED_ACC], but it doesn't download.",
+    "pii_detected": true,
+    "pii_types": [
+      "ACCOUNT_NUMBER"
+    ],
+    "sanitization_count": 1
+  },
+  {
+    "id": "FB-0027",
+    "channel": "ivr",
+    "timestamp": "2026-08-14T13:17:08.829675Z",
+    "text": "Beneficiary activation is taking forever. It should be instant.",
+    "sanitized_text": "Beneficiary activation is taking forever. It should be instant.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0028",
+    "channel": "zendesk",
+    "timestamp": "2026-08-17T12:57:56.829675Z",
+    "text": "Unable to use biometric login after the new update.",
+    "sanitized_text": "Unable to use biometric login after the new update.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  },
+  {
+    "id": "FB-0029",
+    "channel": "play_store",
+    "timestamp": "2026-08-14T09:28:10.829675Z",
+    "text": "Failed to link my account 555544443333. SMS verification failed.",
+    "sanitized_text": "Failed to link my account [REDACTED_ACC]. SMS verification failed.",
+    "pii_detected": true,
+    "pii_types": [
+      "ACCOUNT_NUMBER"
+    ],
+    "sanitization_count": 1
+  },
+  {
+    "id": "FB-0030",
+    "channel": "zendesk",
+    "timestamp": "2026-08-13T08:36:59.829675Z",
+    "text": "Cannot transfer money. It says transaction limit reached.",
+    "sanitized_text": "Cannot transfer money. It says transaction limit reached.",
+    "pii_detected": false,
+    "pii_types": [],
+    "sanitization_count": 0
+  }
+]
