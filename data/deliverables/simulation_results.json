@@ -1,0 +1,20 @@
+[
+  {
+    "simulation_id": "SIM-004-60PCT",
+    "issue_id": "ISS-004",
+    "current_rank": 1,
+    "projected_rank": 5,
+    "current_var_inr": 940094.0,
+    "projected_var_inr": 376037.6,
+    "potential_exposure_avoided_inr": 564056.4,
+    "current_priority_score": 48.39,
+    "projected_priority_score": 9.8,
+    "complaint_reduction_pct": 60.0,
+    "support_contacts_avoided": 10,
+    "support_cost_saved_inr": 3500.0,
+    "engineering_cost_inr": 150000.0,
+    "estimated_roi_multiplier": 3.78,
+    "simulation_label": "SIMULATED",
+    "disclaimer": "Estimated using synthetic/demo assumptions."
+  }
+]

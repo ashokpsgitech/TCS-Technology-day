@@ -1,0 +1,17 @@
+[
+  {
+    "outcome_id": "OUT-004",
+    "intervention_id": "INT-004",
+    "issue_id": "ISS-004",
+    "kpi_name": "Monthly UPI Timeout & Debit Complaints",
+    "pre_metric": 1284.0,
+    "post_metric": 472.0,
+    "target_metric": 642.0,
+    "improvement_pct": 63.2,
+    "target_achievement_pct": 126.4,
+    "status": "VALIDATED",
+    "requires_rca_reinvestigation": false,
+    "measured_at": "2026-08-18T05:55:18.167462+00:00",
+    "learning_insight": "Intervention successfully validated: 63.2% reduction in 'Monthly UPI Timeout & Debit Complaints' exceeded the target threshold (50.0% target)."
+  }
+]
