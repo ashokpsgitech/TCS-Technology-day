@@ -40,30 +40,42 @@ def calculate_priority_score_breakdown(
     expected_effectiveness: float = 0.70,
 ) -> PriorityScoreBreakdown:
     """
-    Calculates the exact deterministic mathematical priority score:
+    Calculates the deterministic priority score with TWO DIMENSIONS (P2):
 
-    Priority Score =
-        (Normalized VaR × Severity × Recurrence Multiplier × Evidence Confidence × Expected Effectiveness)
-        / Engineering Effort (Story Points)
+    Combined Priority Score (for ranking):
+        (NormalizedVaR × Severity × Recurrence × EvidenceConf × Effectiveness) / Effort
+
+    Problem Priority Score ("how bad is the problem?"):
+        (NormalizedVaR × Severity × Recurrence) / Effort
+        — No evidence modifier. A catastrophic issue stays high-priority even with incomplete RCA.
+
+    Decision Confidence Score ("how confident is the proposed fix?"):
+        Evidence Confidence × Expected Effectiveness  (0.0 to 1.0)
     """
     raw_var = impact.value_at_risk_inr
-    
-    # Normalize VaR to a 0 - 100 scale using logarithmic calibration
-    # ₹10k -> ~10 pts, ₹1L -> ~30 pts, ₹10L -> ~60 pts, ₹42.6L -> ~80 pts, ₹1Cr+ -> ~95-100 pts
+
+    # Normalize VaR to 0-100 scale using logarithmic calibration
+    # ₹10k → ~10 pts, ₹1L → ~30 pts, ₹10L → ~60 pts, ₹1Cr+ → ~95-100 pts
     if raw_var <= 0:
         normalized_var = 1.0
     else:
         normalized_var = min(100.0, max(1.0, 15.0 * math.log10(1.0 + (raw_var / 1000.0))))
-        
+
     severity = max(1, min(5, impact.severity))
     recurrence = max(1.0, min(3.0, impact.recurrence_multiplier))
     conf = max(0.1, min(1.0, confidence))
     eff = max(0.1, min(1.0, expected_effectiveness))
     effort = max(1, engineering_effort_sp)
 
-    # Core mathematical formula
+    # P1: Single canonical formula — used by BOTH prioritization and simulation
     numerator = normalized_var * severity * recurrence * conf * eff
     priority_score = round(numerator / effort, 2)
+
+    # P2: Problem Priority — severity of the issue regardless of evidence strength
+    problem_priority_score = round((normalized_var * severity * recurrence) / effort, 2)
+
+    # P2: Decision Confidence — how reliable is our ability to fix this?
+    decision_confidence_score = round(conf * eff, 3)
 
     return PriorityScoreBreakdown(
         issue_id=issue_id,
@@ -75,6 +87,8 @@ def calculate_priority_score_breakdown(
         expected_effectiveness=eff,
         engineering_effort_sp=effort,
         priority_score=priority_score,
+        problem_priority_score=problem_priority_score,
+        decision_confidence_score=decision_confidence_score,
     )
 
 
@@ -147,6 +161,42 @@ def generate_explainability(
             pass
 
     return fallback_dict
+
+
+def generate_comparative_explainability(
+    target_issue_name: str,
+    target_rank: int,
+    target_var: float,
+    target_recurrence: float,
+    top_issue_name: str,
+    top_var: float,
+    top_recurrence: float,
+    top_score: float,
+    target_score: float,
+) -> str:
+    """
+    P7: Generates 'Why not #1?' sentence for non-top-ranked issues.
+    Explains the specific factor gap between this issue and the #1 ranked issue.
+    """
+    var_diff = top_var - target_var
+    recurrence_diff = target_recurrence - top_recurrence
+    score_gap = round(top_score - target_score, 2)
+
+    # Determine the dominant differentiating factor
+    if var_diff > target_var * 0.3:
+        factor = f"{format_inr(top_var)} VaR versus {format_inr(target_var)}"
+        reason = f"higher financial exposure ({factor})"
+    elif top_recurrence > target_recurrence * 1.2:
+        factor = f"{top_recurrence:.1f}x recurrence versus {target_recurrence:.1f}x"
+        reason = f"higher recurrence acceleration ({factor})"
+    else:
+        reason = f"a combined priority score of {top_score:.2f} versus {target_score:.2f}"
+
+    return (
+        f"{top_issue_name} ranks above {target_issue_name} (Rank #{target_rank}) due to {reason}. "
+        f"Reducing {target_issue_name}'s engineering effort or discovering higher-severity evidence "
+        f"could close the {score_gap:.2f}-point gap."
+    )
 
 
 def assign_owner(product: str, failure_domain: str) -> str:
@@ -280,11 +330,30 @@ def calculate_priority(
                 what_could_move_it_down=expl["what_could_move_it_down"],
                 is_overridden=is_overridden,
                 override_details=override_obj,
+                # P3: Propagate data provenance from impact calculation
+                data_provenance=getattr(item["impact"], "data_provenance", "ESTIMATED"),
             )
         )
 
     # Re-sort if overrides modified ranks
     ranked_issues.sort(key=lambda x: x.rank)
+
+    # P7: Add "Why not #1?" comparative explainability for all non-top issues
+    if len(ranked_issues) > 1:
+        top = ranked_issues[0]
+        for item in ranked_issues[1:]:
+            item.why_not_ranked_higher = generate_comparative_explainability(
+                target_issue_name=item.issue_name,
+                target_rank=item.rank,
+                target_var=item.value_at_risk_inr,
+                target_recurrence=item.recurrence_multiplier,
+                top_issue_name=top.issue_name,
+                top_var=top.value_at_risk_inr,
+                top_recurrence=top.recurrence_multiplier,
+                top_score=top.priority_score,
+                target_score=item.priority_score,
+            )
+
     return ranked_issues
 
 

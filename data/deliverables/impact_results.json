@@ -16,7 +16,8 @@
     "trend_7d_velocity": 10.43,
     "acceleration": 1.25,
     "is_synthetic_estimate": true,
-    "disclaimer": "Estimated using synthetic/demo assumptions."
+    "disclaimer": "Estimated using synthetic/demo assumptions.",
+    "data_provenance": "ESTIMATED"
   },
   {
     "issue_id": "ISS-002",
@@ -35,7 +36,8 @@
     "trend_7d_velocity": 4.0,
     "acceleration": 1.25,
     "is_synthetic_estimate": true,
-    "disclaimer": "Estimated using synthetic/demo assumptions."
+    "disclaimer": "Estimated using synthetic/demo assumptions.",
+    "data_provenance": "ESTIMATED"
   },
   {
     "issue_id": "ISS-003",
@@ -54,7 +56,8 @@
     "trend_7d_velocity": 4.86,
     "acceleration": 1.25,
     "is_synthetic_estimate": true,
-    "disclaimer": "Estimated using synthetic/demo assumptions."
+    "disclaimer": "Estimated using synthetic/demo assumptions.",
+    "data_provenance": "ESTIMATED"
   },
   {
     "issue_id": "ISS-004",
@@ -73,7 +76,8 @@
     "trend_7d_velocity": 3.14,
     "acceleration": 1.25,
     "is_synthetic_estimate": true,
-    "disclaimer": "Estimated using synthetic/demo assumptions."
+    "disclaimer": "Estimated using synthetic/demo assumptions.",
+    "data_provenance": "ESTIMATED"
   },
   {
     "issue_id": "ISS-005",
@@ -92,6 +96,7 @@
     "trend_7d_velocity": 2.71,
     "acceleration": 1.25,
     "is_synthetic_estimate": true,
-    "disclaimer": "Estimated using synthetic/demo assumptions."
+    "disclaimer": "Estimated using synthetic/demo assumptions.",
+    "data_provenance": "ESTIMATED"
   }
 ]

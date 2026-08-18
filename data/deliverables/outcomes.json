@@ -11,7 +11,7 @@
     "target_achievement_pct": 126.4,
     "status": "VALIDATED",
     "requires_rca_reinvestigation": false,
-    "measured_at": "2026-08-18T05:55:18.167462+00:00",
+    "measured_at": "2026-08-18T07:37:27.944428+00:00",
     "learning_insight": "Intervention successfully validated: 63.2% reduction in 'Monthly UPI Timeout & Debit Complaints' exceeded the target threshold (50.0% target)."
   }
 ]

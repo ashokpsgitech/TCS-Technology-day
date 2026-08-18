@@ -54,6 +54,8 @@ def calculate_recurrence(
             "acceleration": 1.25,
             "channel_spread": num_channels,
             "recurrence_multiplier": recurrence_multiplier,
+            # P3: Explicit provenance — no silent blending of real and estimated values
+            "data_provenance": "ESTIMATED",
         }
 
     total_occurrences = len(feedback_records)
@@ -161,4 +163,6 @@ def calculate_recurrence(
         "acceleration": acceleration,
         "channel_spread": channel_spread,
         "recurrence_multiplier": recurrence_multiplier,
+        # P3: REAL = actual timestamps and customer_ids were processed
+        "data_provenance": "REAL",
     }

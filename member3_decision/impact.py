@@ -155,4 +155,7 @@ def calculate_business_impact(
         acceleration=rec_metrics["acceleration"],
         is_synthetic_estimate=True,
         disclaimer=DISCLAIMER_SYNTHETIC,
+        # P3: Propagate data provenance from recurrence calculation
+        # "REAL" if actual feedback records were processed; "ESTIMATED" if using fallback heuristics
+        data_provenance=rec_metrics.get("data_provenance", "ESTIMATED"),
     )

@@ -10,7 +10,12 @@ Generates the official output JSON files required by Member 4:
 
 import json
 import os
+import sys
 from typing import Dict, Any, List
+
+# Ensure project root is on sys.path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
 from shared.schemas import ImpactAssessment, PrioritizedIssue, Intervention, SimulationResult, Outcome
 from member3_decision.impact import calculate_business_impact
 from member3_decision.prioritization import generate_priority_backlog

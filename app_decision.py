@@ -428,7 +428,7 @@ tab_backlog, tab_simulator, tab_incident, tab_overrides, tab_outcomes = st.tabs(
     "🔮 What-If Intervention Simulator",
     "🔴 Live Incident Spiker & Re-ranking",
     "✍️ Governance & Human Overrides",
-    "🔄 Closed-Loop Outcomes & Learning",
+    "🔄 Outcome Calibration & Closed Loop",
 ])
 
 
@@ -444,6 +444,9 @@ with tab_backlog:
 
     for item in backlog:
         override_label = '<span class="badge-override">MANUALLY OVERRIDDEN</span>' if item.is_overridden else ''
+        prov_color = "#10B981" if item.data_provenance == "REAL" else "#F59E0B"
+        prov_badge = f'<span style="background: rgba(245,158,11,0.15); color: {prov_color}; border: 1px solid {prov_color}; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 600;">{item.data_provenance}</span>'
+
         with st.container():
             st.markdown(f"""
             <div style="background-color: #1E293B; border-radius: 10px; border: 1px solid #334155; padding: 16px; margin-bottom: 12px;">
@@ -451,7 +454,8 @@ with tab_backlog:
                     <div>
                         <span class="badge-rank">#{item.rank}</span>
                         <span style="font-size: 1.15rem; font-weight: 700; margin-left: 10px; color: #F8FAFC;">{item.issue_name}</span>
-                        <span style="margin-left: 10px;">{override_label}</span>
+                        <span style="margin-left: 8px;">{override_label}</span>
+                        <span style="margin-left: 8px;">{prov_badge}</span>
                     </div>
                     <div>
                         <span class="badge-var">VaR: {format_inr(item.value_at_risk_inr)}</span>
@@ -461,17 +465,22 @@ with tab_backlog:
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.85rem; color: #94A3B8;">
                     <span><b>Journey:</b> {item.journey} &bull; <b>Product:</b> {item.product} ({item.feature})</span>
-                    <span><b>Effort:</b> {item.engineering_effort_sp} SP &bull; <b>Owner:</b> <span style="color:#38BDF8;">{item.owner}</span> &bull; <b>Score:</b> <span style="color:#10B981; font-weight:700;">{item.priority_score:.2f}</span></span>
+                    <span><b>Effort:</b> {item.engineering_effort_sp} SP &bull; <b>Owner:</b> <span style="color:#38BDF8;">{item.owner}</span> &bull; <b>Rank Score:</b> <span style="color:#10B981; font-weight:700;">{item.priority_score:.2f}</span></span>
                 </div>
             </div>
             """, unsafe_allow_html=True)
 
-            with st.expander(f"🔍 Explainability & Details for #{item.rank} ({item.issue_id})", expanded=(item.rank == 1)):
+            with st.expander(f"🔍 Decision Explainability & Two-Dimensional Scoring for #{item.rank} ({item.issue_id})", expanded=(item.rank == 1)):
                 col_e1, col_e2 = st.columns([3, 2])
                 with col_e1:
                     st.markdown("#### 💡 Why is this ranked here?")
                     st.info(item.why_ranked_here)
-                    
+
+                    # P7: Comparative Explainability ("Why Not #1?")
+                    if item.why_not_ranked_higher:
+                        st.markdown("#### ⚖️ Why Not #1? (Comparative Gap Analysis)")
+                        st.warning(f"🔎 **Rank Comparison:** {item.why_not_ranked_higher}")
+
                     st.markdown("#### ⚡ Sensitivity Triggers")
                     st.write("**What could move it UP?**")
                     for up_trig in item.what_could_move_it_up[:2]:
@@ -481,9 +490,17 @@ with tab_backlog:
                         st.markdown(f"- 🔻 {down_trig}")
 
                 with col_e2:
-                    st.markdown("#### 📐 Priority Score Breakdown")
+                    st.markdown("#### 📐 Two-Dimensional Prioritization Model")
                     bd = item.score_breakdown
+                    
+                    c_dim1, c_dim2 = st.columns(2)
+                    with c_dim1:
+                        st.metric("🚨 Problem Priority", f"{bd.problem_priority_score:.1f}", help="Urgency/Severity without evidence attenuation: (NormalizedVaR × Severity × Recurrence) / Effort")
+                    with c_dim2:
+                        st.metric("🎯 Decision Confidence", f"{int(bd.decision_confidence_score * 100)}%", help="Confidence that proposed fix resolves the root cause: RCA Confidence × Intervention Effectiveness")
+
                     st.json({
+                        "Combined Rank Score": bd.priority_score,
                         "Raw Value-at-Risk": format_inr(bd.raw_var_inr),
                         "Normalized VaR (0-100)": bd.normalized_var,
                         "Severity (1-5)": bd.severity,
@@ -491,16 +508,29 @@ with tab_backlog:
                         "Evidence Confidence": f"{int(bd.evidence_confidence * 100)}%",
                         "Expected Effectiveness": f"{int(bd.expected_effectiveness * 100)}%",
                         "Engineering Effort": f"{bd.engineering_effort_sp} SP",
-                        "Final Priority Score": bd.priority_score,
                     })
+
+                    # P8: VaR Assumption Transparency Expander
+                    with st.expander("📊 VaR Calculation Assumptions", expanded=False):
+                        # Find corresponding impact
+                        matched_imp = next((imp for imp in impacts if imp.issue_id == item.issue_id), None)
+                        if matched_imp:
+                            st.caption(f"**Data Provenance:** `{matched_imp.data_provenance}`")
+                            st.write(f"• **Direct Transaction Exposure:** {format_inr(matched_imp.transaction_value_inr)}")
+                            st.write(f"• **Revenue Abandonment Risk (1.5% fee margin):** {format_inr(matched_imp.revenue_exposure_inr)}")
+                            st.write(f"• **Support Contact Center Workload (₹350/ticket):** {format_inr(matched_imp.support_cost_inr)}")
+                            st.write(f"• **Downstream Churn Exposure (3% risk @ ₹5k LTV):** {format_inr(matched_imp.downstream_loss_inr)}")
+                            st.caption(f"ℹ️ *{matched_imp.disclaimer}*")
 
                     # Find corresponding intervention
                     matched_inv = next((inv for inv in interventions if inv.issue_id == item.issue_id), None)
                     if matched_inv:
                         st.markdown("#### 🛠 Recommended Action Proposal")
                         st.markdown(f"**{matched_inv.title}**")
-                        st.caption(f"Fix: {matched_inv.recommended_fix}")
-                        st.caption(f"Target KPI: `{matched_inv.target_kpi}`")
+                        st.caption(f"**Fix:** {matched_inv.recommended_fix}")
+                        st.caption(f"**Target KPI:** `{matched_inv.target_kpi}`")
+                        if matched_inv.technical_anomaly:
+                            st.caption(f"**Root-Cause Corroboration:** `{matched_inv.technical_anomaly}`")
 
 
 # =============================================================================
@@ -761,11 +791,11 @@ with tab_overrides:
 
 
 # =============================================================================
-# TAB 5: CLOSED-LOOP OUTCOMES & AI LEARNING LOOP
+# TAB 5: CLOSED-LOOP OUTCOMES & INTERVENTION CALIBRATION (P5)
 # =============================================================================
 with tab_outcomes:
-    st.subheader("🔄 Closed-Loop Outcome Measurement & AI Learning")
-    st.markdown("Verify whether implemented fixes actually resolved customer pain points, and feed empirical outcomes into the AI Learning Memory Store.")
+    st.subheader("🔄 Closed-Loop Outcome Measurement & Intervention Calibration")
+    st.markdown("Verify whether implemented fixes resolved customer pain points, and feed empirical outcomes into the **Outcome-Based Intervention Calibration Store**.")
 
     col_out1, col_out2 = st.columns([1, 1])
 

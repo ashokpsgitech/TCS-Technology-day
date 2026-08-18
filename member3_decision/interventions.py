@@ -91,17 +91,31 @@ def generate_intervention(
     effectiveness = custom_effectiveness if custom_effectiveness is not None else template["default_effectiveness"]
     expected_var_avoided = round(issue.value_at_risk_inr * effectiveness, 2)
 
+    # P6: Extract evidence-rich fields from RCA for Member 4 transparency
     root_cause_str = (
         rca.get("root_cause_hypothesis")
         if rca
         else f"Operational telemetry and customer complaints indicate failure in {issue.feature}."
     )
+    technical_anomaly_str = rca.get("technical_anomaly") if rca else None
+    supporting_evidence = rca.get("supporting_evidence", []) if rca else []
+    missing_evidence = rca.get("missing_evidence", []) if rca else []
+
+    # Build a richer problem statement using the symptom if available
+    symptom = rca.get("symptom", "") if rca else ""
+    if symptom:
+        problem_stmt = (
+            f"Symptom: {symptom} "
+            f"Customers experience recurring friction in {issue.journey} ({issue.product} — {issue.feature})."
+        )
+    else:
+        problem_stmt = f"Customers experience recurring friction in {issue.journey} ({issue.product} — {issue.feature})."
 
     return Intervention(
         intervention_id=f"INT-{issue.issue_id.replace('ISS-', '')}",
         issue_id=issue.issue_id,
         title=template["title"],
-        problem_statement=f"Customers experience recurring friction in {issue.journey} ({issue.product} - {issue.feature}).",
+        problem_statement=problem_stmt,
         root_cause_hypothesis=root_cause_str,
         recommended_fix=template["fix"],
         owner=issue.owner,
@@ -114,6 +128,10 @@ def generate_intervention(
         status=InterventionStatus.NOT_STARTED.value,
         created_at=datetime.now(timezone.utc).isoformat(),
         notes=None,
+        # P6: Evidence fields passed through to Member 4 contract
+        supporting_evidence=supporting_evidence,
+        missing_evidence=missing_evidence,
+        technical_anomaly=technical_anomaly_str,
     )
 
 

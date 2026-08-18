@@ -3,7 +3,7 @@
     "intervention_id": "INT-004",
     "issue_id": "ISS-004",
     "title": "Multi-Carrier SMS Fallback & WhatsApp OTP Routing",
-    "problem_statement": "Customers experience recurring friction in Authentication & Security (OTP - SMS Gateway Verification).",
+    "problem_statement": "Symptom: SMS OTP delivery takes >60 seconds causing login timeouts. Customers experience recurring friction in Authentication & Security (OTP \u2014 SMS Gateway Verification).",
     "root_cause_hypothesis": "Single point of failure on primary SMS vendor without automated secondary carrier failover.",
     "recommended_fix": "Configure dynamic SMS gateway routing with automated failover from primary vendor to secondary telecom provider, and enable WhatsApp OTP fallback when latency exceeds 15 seconds.",
     "owner": "Platform Engineering",
@@ -14,14 +14,22 @@
     "expected_var_avoided_inr": 799079.9,
     "validation_method": "Monitor SMS gateway delivery latency and authentication completion rate across a 7-day telemetry window.",
     "status": "NOT STARTED",
-    "created_at": "2026-08-18T05:55:18.165863+00:00",
-    "notes": null
+    "created_at": "2026-08-18T07:37:27.940498+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "SMS aggregator delivery report latencies >60s",
+      "Spike in expired OTP validation attempts"
+    ],
+    "missing_evidence": [
+      "Telecom carrier internal network logs"
+    ],
+    "technical_anomaly": "Primary telecom SMS aggregator queue latency exceeds 65 seconds."
   },
   {
     "intervention_id": "INT-001",
     "issue_id": "ISS-001",
     "title": "UPI Async Idempotency & Auto-Reversal Polling",
-    "problem_statement": "Customers experience recurring friction in Fund Transfer & Payments (UPI - Transaction Timeout Handling).",
+    "problem_statement": "Symptom: Customers report UPI transfers timing out after account debit without beneficiary credit. Customers experience recurring friction in Fund Transfer & Payments (UPI \u2014 Transaction Timeout Handling).",
     "root_cause_hypothesis": "NPCI / Remitter bank switch timeout prevents synchronous completion acknowledgment, leaving transactions in debit-uncertain state without immediate auto-reversal polling.",
     "recommended_fix": "Implement asynchronous status polling with NPCI U30 timeout handler, configure client-side pending-state UI, and add auto-reversal reconciliation job within 15 minutes of debit.",
     "owner": "Core Payments Engineering",
@@ -32,14 +40,23 @@
     "expected_var_avoided_inr": 2183787.2,
     "validation_method": "Compare 7-day pre/post NPCI U30 timeout rates and customer-reported debit uncertainty tickets in Zendesk/IVR.",
     "status": "NOT STARTED",
-    "created_at": "2026-08-18T05:55:18.165904+00:00",
-    "notes": null
+    "created_at": "2026-08-18T07:37:27.940621+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "61/73 complaints match switch timeout telemetry",
+      "NPCI error code U30 spike during affected window",
+      "Latency exceeds 10s baseline threshold"
+    ],
+    "missing_evidence": [
+      "Beneficiary bank internal settlement logs"
+    ],
+    "technical_anomaly": "61 of 73 complaints correlate with HTTP 504 and NPCI U30 timeout codes with average latency of 12.4s."
   },
   {
     "intervention_id": "INT-002",
     "issue_id": "ISS-002",
     "title": "Async PDF Rendering & Memory Cache Optimization",
-    "problem_statement": "Customers experience recurring friction in Cards & Account Services (Credit Cards - Statement Download).",
+    "problem_statement": "Symptom: Users cannot download monthly PDF statements on mobile app. Customers experience recurring friction in Cards & Account Services (Credit Cards \u2014 Statement Download).",
     "root_cause_hypothesis": "Blocking synchronous PDF rendering without Redis caching causes HTTP 504 gateway timeouts.",
     "recommended_fix": "Migrate credit card statement PDF generation to an asynchronous background worker pool with Redis cache layer for high-concurrency billing cycle requests.",
     "owner": "Platform Engineering",
@@ -50,14 +67,22 @@
     "expected_var_avoided_inr": 2309348.8,
     "validation_method": "Monitor HTTP 504 errors on /api/v1/cards/statements during the next month-end billing peak.",
     "status": "NOT STARTED",
-    "created_at": "2026-08-18T05:55:18.165919+00:00",
-    "notes": null
+    "created_at": "2026-08-18T07:37:27.940837+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "High CPU/memory spikes on statement-worker service",
+      "HTTP 504 responses on /api/v1/cards/statements"
+    ],
+    "missing_evidence": [
+      "Client device OS memory logs"
+    ],
+    "technical_anomaly": "Synchronous PDF generation worker threads exhaust memory buffer under month-end billing load."
   },
   {
     "intervention_id": "INT-005",
     "issue_id": "ISS-005",
     "title": "UIDAI e-KYC Timeout Resiliency & OCR Fallback",
-    "problem_statement": "Customers experience recurring friction in Onboarding & e-KYC (e-KYC - Aadhaar Biometric & OTP Verification).",
+    "problem_statement": "Symptom: Onboarding drop-offs during Aadhaar e-KYC verification. Customers experience recurring friction in Onboarding & e-KYC (e-KYC \u2014 Aadhaar Biometric & OTP Verification).",
     "root_cause_hypothesis": "Lack of asynchronous retry and alternate DigiLocker fallback during upstream UIDAI slowness.",
     "recommended_fix": "Add intelligent retry with exponential backoff on UIDAI Aadhaar OTP verification and allow immediate DigiLocker / offline document upload fallback.",
     "owner": "Compliance & Onboarding Ops",
@@ -68,14 +93,22 @@
     "expected_var_avoided_inr": 608991.0,
     "validation_method": "Track e-KYC funnel drop-off rate and customer onboarding SLA breaches.",
     "status": "NOT STARTED",
-    "created_at": "2026-08-18T05:55:18.165931+00:00",
-    "notes": null
+    "created_at": "2026-08-18T07:37:27.940959+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "Upstream UIDAI 504 gateway timeouts",
+      "Funnel drop-off spikes at KYC step"
+    ],
+    "missing_evidence": [
+      "UIDAI server status dashboard"
+    ],
+    "technical_anomaly": "UIDAI upstream API latency exceeds 14 seconds causing gateway timeout."
   },
   {
     "intervention_id": "INT-003",
     "issue_id": "ISS-003",
     "title": "Merchant Dynamic QR Validation & Soundbox Sync",
-    "problem_statement": "Customers experience recurring friction in Fund Transfer & Payments (QR Payments - Soundbox & Merchant Confirmation).",
+    "problem_statement": "Symptom: Merchant QR payments show failure, leading to duplicate customer payments. Customers experience recurring friction in Fund Transfer & Payments (QR Payments \u2014 Soundbox & Merchant Confirmation).",
     "root_cause_hypothesis": "Missing real-time fallback UI on customer app and merchant terminal leads to redundant payment retries.",
     "recommended_fix": "Introduce offline payload caching and real-time WebSocket confirmation for merchant QR scanning to prevent double debit.",
     "owner": "Core Payments Engineering",
@@ -86,7 +119,15 @@
     "expected_var_avoided_inr": 330809.44,
     "validation_method": "Review QR payment completion telemetry and merchant contact rate.",
     "status": "NOT STARTED",
-    "created_at": "2026-08-18T05:55:18.165942+00:00",
-    "notes": null
+    "created_at": "2026-08-18T07:37:27.941255+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "Duplicate transaction pairs with identical merchant ID within 90 seconds",
+      "Merchant terminal sync timeout events"
+    ],
+    "missing_evidence": [
+      "Soundbox hardware signal strength logs"
+    ],
+    "technical_anomaly": "WebSocket disconnection causes soundbox notification delay, prompting cashier to ask customer to re-scan."
   }
 ]

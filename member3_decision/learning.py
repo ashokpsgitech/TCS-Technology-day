@@ -1,8 +1,25 @@
 """
-BankPulse AI - AI Learning Loop & Historical Memory Engine (Member 3F)
-Maintains an auditable repository of historical interventions and outcomes.
-Calibrates future intervention effectiveness and generates evidence-driven learning insights.
+BankPulse AI - Outcome-Based Intervention Calibration Engine (Member 3F)  [P5]
+
+Previously named "AI Learning Loop". Renamed to reflect accurate terminology:
+This module implements historical intervention memory and outcome-driven effectiveness
+calibration — NOT a trainable ML model.
+
+Accurate description for presentations:
+  "Outcome-Based Intervention Calibration"
+
+What it does:
+  - Stores past intervention outcomes as structured records
+  - Matches similar past cases by journey, failure domain, and product
+  - Blends empirical historical effectiveness (70%) with prior baseline (30%)
+  - Generates evidence-driven calibration insights for future interventions
+
+What it does NOT do:
+  - Does NOT train any neural network or gradient model
+  - Does NOT update weights or embeddings
+  - Does NOT perform online learning
 """
+
 
 from typing import List, Dict, Any, Optional
 import json
@@ -84,9 +101,15 @@ DEFAULT_HISTORICAL_DATA: List[Dict[str, Any]] = [
 ]
 
 
-class HistoricalLearningEngine:
+class InterventionCalibrationEngine:
     """
-    Manages historical intervention memory and calibrates effectiveness estimates.
+    Outcome-Based Intervention Calibration Engine.
+
+    Manages historical intervention records and calibrates effectiveness estimates
+    based on empirical past outcomes. Uses a 70/30 blend of historical evidence
+    versus prior baseline effectiveness.
+
+    This is calibration, not ML training — all logic is deterministic and auditable.
     """
 
     def __init__(self, storage_path: Optional[str] = None):
@@ -204,3 +227,7 @@ class HistoricalLearningEngine:
         self.history.append(new_hist)
         self.save_history()
         return new_hist
+
+
+# Backward-compatibility alias — existing code using HistoricalLearningEngine still works
+HistoricalLearningEngine = InterventionCalibrationEngine

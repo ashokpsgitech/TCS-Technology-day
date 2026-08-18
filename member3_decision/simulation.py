@@ -19,7 +19,7 @@ from shared.constants import (
     DEFAULT_COST_PER_SUPPORT_CONTACT_INR,
     DEFAULT_STORY_POINT_COST_INR,
 )
-from member3_decision.prioritization import calculate_priority_score_breakdown
+from member3_decision.prioritization import calculate_priority_score_breakdown, format_inr
 
 
 def simulate_intervention(
@@ -70,23 +70,33 @@ def simulate_intervention(
     support_contacts_avoided = int(current_customers * (support_reduction_pct / 100.0))
     support_cost_saved = round(support_contacts_avoided * DEFAULT_COST_PER_SUPPORT_CONTACT_INR, 2)
 
-    # Recalculate priority score under simulated post-fix condition
-    simulated_normalized_var = (
-        1.0 if projected_var <= 0
-        else min(100.0, max(1.0, 15.0 * math.log10(1.0 + (projected_var / 1000.0))))
-    )
-    
     # Post-fix recurrence multiplier is reduced towards baseline 1.0
     simulated_recurrence = max(1.0, 1.0 + (target_issue.recurrence_multiplier - 1.0) * (1.0 - reduction_factor))
-    
-    numerator = (
-        simulated_normalized_var
-        * max(1, target_issue.severity - 1)  # Severity mitigates as core bug is resolved
-        * simulated_recurrence
-        * target_issue.evidence_confidence
-        * 0.70
+
+    # P1: Use canonical score function — same formula as prioritization.py, no drift
+    # P4: Severity is a characteristic of the remaining harm, NOT complaint volume.
+    #     A 60% reduction in complaints does NOT mean the remaining 40% is less severe.
+    #     Only VaR and recurrence change; severity stays fixed.
+    #
+    # Build a lightweight synthetic ImpactAssessment for the post-fix state:
+    from shared.schemas import ImpactAssessment as _IA
+    simulated_impact = _IA(
+        issue_id=issue_id,
+        value_at_risk_inr=projected_var,
+        severity=target_issue.severity,                # P4: severity unchanged
+        recurrence_multiplier=simulated_recurrence,
+        affected_customers=current_customers,
+        is_synthetic_estimate=True,
+        data_provenance="SIMULATED",
     )
-    projected_priority_score = round(numerator / max(1, effort_story_points), 2)
+    sim_breakdown = calculate_priority_score_breakdown(
+        issue_id=issue_id,
+        impact=simulated_impact,
+        confidence=target_issue.evidence_confidence,
+        engineering_effort_sp=effort_story_points,
+        expected_effectiveness=0.70,
+    )
+    projected_priority_score = sim_breakdown.priority_score
 
     # Determine new projected rank in the backlog
     # Clone other backlog issues and compare scores
