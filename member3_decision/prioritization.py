@@ -86,17 +86,19 @@ def generate_explainability(
     breakdown: PriorityScoreBreakdown,
     evi: float,
     owner: str,
+    llm_client: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """
     Generates human-readable explainability for executive decision making.
     Explains: 'Why is this ranked here?', 'What could move it up?', and 'What could move it down?'.
+    Uses live LLM (Gemini/OpenAI) if available, with deterministic rule fallback.
     """
     var_str = format_inr(breakdown.raw_var_inr)
     conf_pct = f"{int(breakdown.evidence_confidence * 100)}%"
     eff_pct = f"{int(breakdown.expected_effectiveness * 100)}%"
     sp = breakdown.engineering_effort_sp
 
-    why_ranked = (
+    fallback_why = (
         f"This issue is ranked #{rank} because it affects a high-criticality journey ({journey} / {product}), "
         f"has an elevated recurrence multiplier of {breakdown.recurrence_multiplier:.1f}x across customer channels, "
         f"is corroborated by {conf_pct} operational evidence confidence (EVI: {evi:.1f}%), "
@@ -104,7 +106,7 @@ def generate_explainability(
         f"and delivers an estimated {eff_pct} remediation effectiveness for a modest engineering effort of {sp} SP."
     )
 
-    what_could_move_up = [
+    fallback_up = [
         "Spike in customer feedback across channels (>20 new complaints/day)",
         "New telemetry anomalies or gateway timeout spikes",
         "Higher exposed transaction values in settlement logs",
@@ -112,7 +114,7 @@ def generate_explainability(
         "Lower engineering effort estimate or quick mitigation availability",
     ]
 
-    what_could_move_down = [
+    fallback_down = [
         "Operational evidence disproven or root-cause confidence drops below 50%",
         "Active incident auto-resolves at gateway/NPCI level",
         "Customer complaint velocity declines over 7 consecutive days",
@@ -120,11 +122,31 @@ def generate_explainability(
         "Higher technical complexity discovered (>8 Story Points required)",
     ]
 
-    return {
-        "why_ranked_here": why_ranked,
-        "what_could_move_it_up": what_could_move_up,
-        "what_could_move_it_down": what_could_move_down,
+    fallback_dict = {
+        "why_ranked_here": fallback_why,
+        "what_could_move_it_up": fallback_up,
+        "what_could_move_it_down": fallback_down,
     }
+
+    if llm_client:
+        try:
+            return llm_client.generate_explainability(
+                rank=rank,
+                issue_name=issue_name,
+                journey=journey,
+                product=product,
+                var_str=var_str,
+                conf_pct=conf_pct,
+                eff_pct=eff_pct,
+                effort_sp=sp,
+                evi=evi,
+                recurrence_multiplier=breakdown.recurrence_multiplier,
+                fallback=fallback_dict,
+            )
+        except Exception:
+            pass
+
+    return fallback_dict
 
 
 def assign_owner(product: str, failure_domain: str) -> str:
@@ -148,10 +170,11 @@ def calculate_priority(
     impact_map: Dict[str, ImpactAssessment],
     effort_estimates: Optional[Dict[str, int]] = None,
     overrides: Optional[List[HumanOverride]] = None,
+    llm_client: Optional[Any] = None,
 ) -> List[PrioritizedIssue]:
     """
     Computes priority scores for all issues, sorts them into a ranked backlog,
-    applies explainability, and handles human overrides.
+    applies explainability (with optional live LLM), and handles human overrides.
     """
     if effort_estimates is None:
         effort_estimates = {}
@@ -225,6 +248,7 @@ def calculate_priority(
             breakdown=breakdown,
             evi=item["evi"],
             owner=item["owner"],
+            llm_client=llm_client,
         )
 
         override_obj = override_dict.get(issue_id)
@@ -271,6 +295,7 @@ def generate_priority_backlog(
     impact_list: List[ImpactAssessment],
     effort_estimates: Optional[Dict[str, int]] = None,
     overrides: Optional[List[HumanOverride]] = None,
+    llm_client: Optional[Any] = None,
 ) -> List[PrioritizedIssue]:
     """Convenience mapper converting list structures into maps before calculating priority."""
     ev_map = {e.get("issue_id"): e for e in evidence_list}
@@ -284,6 +309,7 @@ def generate_priority_backlog(
         impact_map=impact_map,
         effort_estimates=effort_estimates,
         overrides=overrides,
+        llm_client=llm_client,
     )
 
 

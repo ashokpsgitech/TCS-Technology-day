@@ -155,6 +155,8 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
+from shared.llm_client import BankPulseLLMClient
+
 # ==========================================
 # STATE INITIALIZATION
 # ==========================================
@@ -175,11 +177,63 @@ if "overrides" not in st.session_state:
 if "learning_engine" not in st.session_state:
     st.session_state.learning_engine = HistoricalLearningEngine()
 
+if "api_key" not in st.session_state:
+    st.session_state.api_key = os.getenv("GEMINI_API_KEY") or os.getenv("OPENAI_API_KEY") or ""
+
+# ==========================================
+# SIDEBAR: AI ENGINE SETTINGS
+# ==========================================
+with st.sidebar:
+    st.markdown("### 🤖 AI Engine Settings")
+    
+    user_key = st.text_input(
+        "Enter API Key (Gemini / OpenAI / Groq):",
+        value=st.session_state.api_key,
+        type="password",
+        help="Paste your Google Gemini (AIzaSy...) or OpenAI (sk-...) API key to enable live AI reasoning.",
+    )
+    if user_key != st.session_state.api_key:
+        st.session_state.api_key = user_key
+        st.rerun()
+
+    provider_choice = st.selectbox(
+        "AI Provider:",
+        ["Auto-Detect", "Google Gemini", "OpenAI", "Groq", "Rule-Based (Offline)"],
+        index=0,
+    )
+    
+    prov_map = {
+        "Auto-Detect": None,
+        "Google Gemini": "gemini",
+        "OpenAI": "openai",
+        "Groq": "groq",
+        "Rule-Based (Offline)": "demo",
+    }
+    
+    llm_client = BankPulseLLMClient(
+        api_key=st.session_state.api_key,
+        provider=prov_map[provider_choice],
+    )
+    
+    st_status = llm_client.get_status()
+    if st_status["mode"] == "LLM-ENABLED":
+        st.success(f"⚡ **AI Mode:** LLM-ENABLED ({st_status['provider']})")
+    else:
+        st.info("🤖 **AI Mode:** DEMO / RULE-BASED")
+        st.caption("Paste an API key above to unlock real-time LLM reasoning.")
+
+    st.markdown("---")
+    st.markdown("### 🏦 Platform Modules")
+    st.caption("• **Member 1**: Customer Ingestion & PII")
+    st.caption("• **Member 2**: APM & Evidence RCA")
+    st.caption("• **Member 3**: Business Decision Engine (Active)")
+    st.caption("• **Member 4**: Executive Integration")
+
 
 # ==========================================
 # DATA RECALCULATION PIPELINE
 # ==========================================
-def compute_current_state():
+def compute_current_state(client: BankPulseLLMClient):
     data = st.session_state.base_data
     issues = [dict(i) for i in data["issues"]]
     evidence_list = [dict(e) for e in data["evidence"]]
@@ -209,13 +263,14 @@ def compute_current_state():
         impact = calculate_business_impact(issue=iss, evidence=ev)
         impact_results.append(impact)
 
-    # Compute prioritized backlog
+    # Compute prioritized backlog with LLM client
     backlog = generate_priority_backlog(
         issues=issues,
         evidence_list=evidence_list,
         rca_list=rca_list,
         impact_list=impact_results,
         overrides=st.session_state.overrides if st.session_state.overrides else None,
+        llm_client=client,
     )
 
     # Generate interventions
@@ -231,7 +286,7 @@ def compute_current_state():
     }
 
 
-state_data = compute_current_state()
+state_data = compute_current_state(llm_client)
 backlog = state_data["backlog"]
 interventions = state_data["interventions"]
 impacts = state_data["impacts"]
