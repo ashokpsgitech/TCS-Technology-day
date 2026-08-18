@@ -706,15 +706,37 @@ with tab_overrides:
 
             submitted = st.form_submit_button("Submit & Apply Override")
             if submitted:
-                st.session_state.overrides = apply_human_override(
+                # apply_human_override returns the full re-ranked List[PrioritizedIssue].
+                # We must extract the HumanOverride objects and accumulate them —
+                # session_state.overrides must be List[HumanOverride] for calculate_priority().
+                new_backlog = apply_human_override(
                     backlog=backlog,
                     issue_id=ov_issue_id,
                     new_rank=int(new_target_rank),
                     reason=f"{reason_category}: {custom_notes}",
                     author=author_name,
                 )
-                # Keep override details
-                st.success(f"Successfully overridden {ov_issue_id} to Rank #{new_target_rank}!")
+                # Collect all HumanOverride objects from the updated backlog
+                new_override_objs = [
+                    b.override_details
+                    for b in new_backlog
+                    if b.is_overridden and b.override_details is not None
+                ]
+                # Merge with any previously stored overrides (deduplicate by issue_id)
+                existing_ids = {o.issue_id for o in st.session_state.overrides}
+                for ov_obj in new_override_objs:
+                    if ov_obj.issue_id not in existing_ids:
+                        st.session_state.overrides.append(ov_obj)
+                    else:
+                        # Replace with latest override for same issue
+                        st.session_state.overrides = [
+                            ov_obj if o.issue_id == ov_obj.issue_id else o
+                            for o in st.session_state.overrides
+                        ]
+                # Invalidate cache so backlog is recomputed with new overrides
+                st.session_state.pop("_state_data", None)
+                st.session_state.pop("_state_cache_key", None)
+                st.success(f"✅ Successfully overridden **{ov_issue_id}** to Rank **#{new_target_rank}**!")
                 st.rerun()
 
     with col_ov2:
