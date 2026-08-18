@@ -1,15 +1,16 @@
 """
 BankPulse AI - Unified LLM Client Layer
 Provides structured AI reasoning with automatic fallback between:
-1. Google Gemini (gemini-2.5-flash / gemini-1.5-flash / gemini-pro)
-2. OpenAI (gpt-4o / gpt-4o-mini / gpt-3.5-turbo)
-3. Groq (llama-3.3-70b / mixtral)
+1. Google Gemini (gemini-3.6-flash / gemini-3.7-flash / gemini-2.5-pro)
+2. OpenAI (gpt-4o / gpt-4o-mini)
+3. Groq (llama-3.3-70b)
 4. Deterministic Rule-Based Fallback (Offline / Demo Mode)
 """
 
 import os
 import json
 import re
+import requests
 from typing import Dict, Any, Optional, List
 from dotenv import load_dotenv
 
@@ -41,18 +42,18 @@ class BankPulseLLMClient:
         # Resolve Provider
         if provider:
             self.provider = provider.lower()
-        elif self.api_key.startswith("AIzaSy") or os.getenv("GEMINI_API_KEY"):
+        elif self.api_key.startswith("AQ.") or self.api_key.startswith("AIzaSy") or os.getenv("GEMINI_API_KEY"):
             self.provider = "gemini"
         elif self.api_key.startswith("sk-") or os.getenv("OPENAI_API_KEY"):
             self.provider = "openai"
         elif self.api_key.startswith("gsk_") or os.getenv("GROQ_API_KEY"):
             self.provider = "groq"
         elif self.api_key:
-            self.provider = "gemini"  # Default if key supplied
+            self.provider = "gemini"
         else:
             self.provider = "demo"
 
-        self.model_name = model_name
+        self.model_name = model_name or ("gemini-3.6-flash" if self.provider == "gemini" else "gpt-4o-mini")
         self.mode = "LLM-ENABLED" if (self.api_key and self.provider != "demo") else "DEMO / RULE-BASED"
         self._cache: Dict[str, Any] = {}
 
@@ -61,24 +62,47 @@ class BankPulseLLMClient:
         return {
             "mode": self.mode,
             "provider": self.provider.upper() if self.mode == "LLM-ENABLED" else "RULE-BASED (OFFLINE)",
+            "model": self.model_name,
             "has_key": bool(self.api_key),
         }
 
-    def _call_gemini(self, prompt: str, system_prompt: str = "") -> str:
-        """Invokes Google Gemini API."""
+    def _call_gemini_rest(self, prompt: str, system_prompt: str = "") -> str:
+        """Invokes Google Gemini REST API directly with gemini-3.6-flash."""
         try:
-            import google.generativeai as genai
-            genai.configure(api_key=self.api_key)
-            model_id = self.model_name or "gemini-1.5-flash"
-            model = genai.GenerativeModel(
-                model_name=model_id,
-                system_instruction=system_prompt if system_prompt else None,
-            )
-            response = model.generate_content(prompt)
-            return response.text or ""
+            model_id = self.model_name or "gemini-3.6-flash"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={self.api_key}"
+            
+            full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
+            payload = {
+                "contents": [
+                    {
+                        "parts": [
+                            {"text": full_prompt}
+                        ]
+                    }
+                ],
+                "generationConfig": {
+                    "temperature": 0.2,
+                    "responseMimeType": "application/json" if "json" in prompt.lower() else "text/plain",
+                }
+            }
+
+            headers = {"Content-Type": "application/json"}
+            resp = requests.post(url, headers=headers, json=payload, timeout=15)
+            
+            if resp.status_code == 200:
+                data = resp.json()
+                candidates = data.get("candidates", [])
+                if candidates:
+                    parts = candidates[0].get("content", {}).get("parts", [])
+                    if parts:
+                        return parts[0].get("text", "")
+            else:
+                print(f"[BankPulse Gemini Error] HTTP {resp.status_code}: {resp.text[:200]}")
         except Exception as e:
             print(f"[BankPulse LLM Warning] Gemini call failed: {e}. Falling back to rule-based.")
-            return ""
+
+        return ""
 
     def _call_openai(self, prompt: str, system_prompt: str = "") -> str:
         """Invokes OpenAI API."""
@@ -179,7 +203,7 @@ Return only valid JSON.
 """
         raw = ""
         if self.provider == "gemini":
-            raw = self._call_gemini(prompt, sys_prompt)
+            raw = self._call_gemini_rest(prompt, sys_prompt)
         elif self.provider == "openai":
             raw = self._call_openai(prompt, sys_prompt)
 
@@ -227,7 +251,7 @@ Return only valid JSON.
 """
         raw = ""
         if self.provider == "gemini":
-            raw = self._call_gemini(prompt, sys_prompt)
+            raw = self._call_gemini_rest(prompt, sys_prompt)
         elif self.provider == "openai":
             raw = self._call_openai(prompt, sys_prompt)
 
