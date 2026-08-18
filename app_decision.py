@@ -232,6 +232,8 @@ with st.sidebar:
 
 # ==========================================
 # DATA RECALCULATION PIPELINE
+# Bug Fix: Cache results in session_state keyed by (incident, override_count)
+# to prevent 5x Gemini API calls on every slider interaction.
 # ==========================================
 def compute_current_state(client: BankPulseLLMClient):
     data = st.session_state.base_data
@@ -286,7 +288,16 @@ def compute_current_state(client: BankPulseLLMClient):
     }
 
 
-state_data = compute_current_state(llm_client)
+# Cache key: recompute only when incident or override state changes
+_cache_key = (
+    st.session_state.active_incident,
+    len(st.session_state.overrides),
+)
+if st.session_state.get("_state_cache_key") != _cache_key or "_state_data" not in st.session_state:
+    st.session_state._state_data = compute_current_state(llm_client)
+    st.session_state._state_cache_key = _cache_key
+
+state_data = st.session_state._state_data
 backlog = state_data["backlog"]
 interventions = state_data["interventions"]
 impacts = state_data["impacts"]
@@ -704,10 +715,21 @@ with tab_outcomes:
                 )
                 
                 # Save to learning history
+                # Bug Fix: record_outcome() expects CustomerIssue; adapt from PrioritizedIssue
+                matched_backlog_item = next(b for b in backlog if b.issue_id == target_inv.issue_id)
+                adapted_issue = CustomerIssue(
+                    issue_id=matched_backlog_item.issue_id,
+                    issue_name=matched_backlog_item.issue_name,
+                    journey=matched_backlog_item.journey,
+                    product=matched_backlog_item.product,
+                    feature=matched_backlog_item.feature,
+                    channels=[],
+                    feedback_count=matched_backlog_item.affected_customers,
+                )
                 st.session_state.learning_engine.record_outcome(
                     outcome=outcome_obj,
                     intervention=target_inv,
-                    issue=next(b for b in backlog if b.issue_id == target_inv.issue_id),
+                    issue=adapted_issue,
                 )
                 
                 if outcome_obj.status == InterventionStatus.VALIDATED.value:
