@@ -294,8 +294,61 @@ _cache_key = (
     len(st.session_state.overrides),
 )
 if st.session_state.get("_state_cache_key") != _cache_key or "_state_data" not in st.session_state:
-    st.session_state._state_data = compute_current_state(llm_client)
-    st.session_state._state_cache_key = _cache_key
+    try:
+        st.session_state._state_data = compute_current_state(llm_client)
+        st.session_state._state_cache_key = _cache_key
+        # Clear any previous error
+        st.session_state.pop("_pipeline_error", None)
+    except Exception as _pipeline_exc:
+        import traceback as _tb
+        import sys as _sys
+        _err_detail = _tb.format_exc()
+        st.session_state._pipeline_error = _err_detail
+        # Preserve last good state if available, else create empty safe state
+        if "_state_data" not in st.session_state:
+            st.session_state._state_data = {
+                "issues": [], "evidence": [], "rca": [],
+                "impacts": [], "backlog": [], "interventions": [],
+            }
+
+# ── Error Debug Panel ──────────────────────────────────────────────────────────
+if "_pipeline_error" in st.session_state and st.session_state._pipeline_error:
+    with st.container():
+        st.error("🚨 **Pipeline Error** — BankPulse AI encountered a problem computing the backlog. See debug details below.")
+        with st.expander("🔍 Debug Details (click to expand)", expanded=True):
+            import sys as _sys
+            _llm_status = llm_client.get_status()
+            _ss_keys = [k for k in st.session_state.keys() if not k.startswith("_")]
+
+            col_d1, col_d2 = st.columns(2)
+            with col_d1:
+                st.markdown("**Environment**")
+                st.json({
+                    "python_version": _sys.version,
+                    "active_incident": st.session_state.active_incident,
+                    "override_count": len(st.session_state.overrides),
+                    "llm_mode": _llm_status.get("mode"),
+                    "llm_provider": _llm_status.get("provider"),
+                    "llm_model": _llm_status.get("model"),
+                    "session_keys": _ss_keys,
+                })
+            with col_d2:
+                st.markdown("**Full Traceback**")
+                st.code(st.session_state._pipeline_error, language="python")
+
+            col_fix1, col_fix2 = st.columns(2)
+            with col_fix1:
+                if st.button("🔄 Force Retry Pipeline", use_container_width=True):
+                    for _k in ["_state_data", "_state_cache_key", "_pipeline_error"]:
+                        st.session_state.pop(_k, None)
+                    st.rerun()
+            with col_fix2:
+                if st.button("🧹 Reset All State & Retry", use_container_width=True):
+                    for _k in list(st.session_state.keys()):
+                        del st.session_state[_k]
+                    st.rerun()
+        st.stop()  # Halt rendering below — prevents cascade errors
+# ──────────────────────────────────────────────────────────────────────────────
 
 state_data = st.session_state._state_data
 backlog = state_data["backlog"]
