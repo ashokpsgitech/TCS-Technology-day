@@ -67,4 +67,48 @@ DEFAULT_FEE_MARGIN_RATE = 0.015               # 1.5% interchange / fee margin
 DEFAULT_STORY_POINT_COST_INR = 30000.0        # Internal dev cost per Story Point for ROI calculation
 DEFAULT_CUSTOMER_LTV_INR = 5000.0             # Estimated Customer Lifetime Value for churn modeling
 
-DISCLAIMER_SYNTHETIC = "Estimated using synthetic/demo assumptions."
+DISCLAIMER_SYNTHETIC = "All figures are synthetic demonstration models for prototype evaluation."
+
+
+# ==========================================
+# MEMBER 1 CONSTANTS & CONVENIENCE ENUMS
+# ==========================================
+CHANNELS = ["ivr", "zendesk", "play_store"]
+
+JOURNEY_FUND_TRANSFER = "Fund Transfer & Payments"
+JOURNEY_ACCOUNT_SERVICES = "Account Services"
+JOURNEY_CARDS_WALLETS = "Cards & Wallets"
+JOURNEY_AUTH_SECURITY = "Authentication & Security"
+
+JOURNEYS = [
+    JOURNEY_FUND_TRANSFER,
+    JOURNEY_ACCOUNT_SERVICES,
+    JOURNEY_CARDS_WALLETS,
+    JOURNEY_AUTH_SECURITY,
+]
+
+PRODUCT_UPI = "UPI"
+PRODUCT_IMPS_NEFT = "IMPS / NEFT"
+PRODUCT_DEBIT_CARD = "Debit Card"
+PRODUCT_MOBILE_APP = "Mobile Banking App"
+
+PRODUCTS = [
+    PRODUCT_UPI,
+    PRODUCT_IMPS_NEFT,
+    PRODUCT_DEBIT_CARD,
+    PRODUCT_MOBILE_APP,
+]
+
+FEATURE_TIMEOUT_HANDLING = "Transaction Timeout Handling"
+FEATURE_OTP_SMS = "OTP / SMS Verification"
+FEATURE_BIOMETRIC_LOGIN = "Biometric Login"
+FEATURE_BALANCE_CHECK = "Balance Check"
+FEATURE_BILL_PAYMENTS = "Bill Payments"
+
+FEATURES = [
+    FEATURE_TIMEOUT_HANDLING,
+    FEATURE_OTP_SMS,
+    FEATURE_BIOMETRIC_LOGIN,
+    FEATURE_BALANCE_CHECK,
+    FEATURE_BILL_PAYMENTS,
+]

@@ -37,6 +37,10 @@ class Feedback(BaseModel):
     pii_types: List[str] = Field(default_factory=list)
     customer_id: Optional[str] = None
     rating: Optional[int] = None
+    sanitization_count: int = 0
+
+    def to_dict(self) -> Dict[str, Any]:
+        return self.model_dump()
 
 
 class CustomerIssue(BaseModel):
@@ -48,11 +52,11 @@ class CustomerIssue(BaseModel):
     product: str
     feature: str
     feedback_count: int = 0
-    # NOTE: recurrence_score intentionally omitted.
-    # Recurrence is OWNED by Member 3 (recurrence.py).
-    # Member 1 provides: feedback_count, channels, and raw feedback_records.
-    # Member 3 calculates: recurrence_multiplier, repeat_contact_rate, velocity, acceleration.
+    recurrence_score: Optional[float] = None
     summary: Optional[str] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        return self.model_dump()
 
 
 # ==========================================
@@ -69,6 +73,16 @@ class EvidenceResult(BaseModel):
     operational_anomalies: List[str] = Field(default_factory=list)
     failure_domain: str = FailureDomain.INTERNAL_PLATFORM.value
     evidence_tag: str = EvidenceTag.CORRELATED.value
+    evidence_classification: Optional[str] = None
+
+    def model_post_init(self, __context: Any) -> None:
+        if self.evidence_classification and not self.evidence_tag:
+            self.evidence_tag = self.evidence_classification
+        elif self.evidence_tag and not self.evidence_classification:
+            self.evidence_classification = self.evidence_tag
+
+    def to_dict(self) -> Dict[str, Any]:
+        return self.model_dump()
 
 
 class RCAResult(BaseModel):
@@ -82,6 +96,16 @@ class RCAResult(BaseModel):
     validation_action: str
     failure_domain: str = FailureDomain.INTERNAL_PLATFORM.value
     evidence_tag: str = EvidenceTag.HYPOTHESIS.value
+    evidence_classification: Optional[str] = None
+
+    def model_post_init(self, __context: Any) -> None:
+        if self.evidence_classification and not self.evidence_tag:
+            self.evidence_tag = self.evidence_classification
+        elif self.evidence_tag and not self.evidence_classification:
+            self.evidence_classification = self.evidence_tag
+
+    def to_dict(self) -> Dict[str, Any]:
+        return self.model_dump()
 
 
 # ==========================================

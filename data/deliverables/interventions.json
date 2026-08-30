@@ -1,133 +1,393 @@
 [
   {
-    "intervention_id": "INT-004",
-    "issue_id": "ISS-004",
-    "title": "Multi-Carrier SMS Fallback & WhatsApp OTP Routing",
-    "problem_statement": "Symptom: SMS OTP delivery takes >60 seconds causing login timeouts. Customers experience recurring friction in Authentication & Security (OTP \u2014 SMS Gateway Verification).",
-    "root_cause_hypothesis": "Single point of failure on primary SMS vendor without automated secondary carrier failover.",
-    "recommended_fix": "Configure dynamic SMS gateway routing with automated failover from primary vendor to secondary telecom provider, and enable WhatsApp OTP fallback when latency exceeds 15 seconds.",
+    "intervention_id": "INT-009",
+    "issue_id": "ISS-009",
+    "title": "Resilience & UX Remediation for Mobile Banking App Biometric Login",
+    "problem_statement": "Symptom: Customers report issues with Mobile Banking App affecting Biometric Login. Customers experience recurring friction in Authentication & Security (Mobile Banking App \u2014 Biometric Login).",
+    "root_cause_hypothesis": "The issue appears to be caused by a generic system anomaly or latency spike.",
+    "recommended_fix": "Deploy circuit breakers, add telemetry monitoring, and optimize client error handling for Biometric Login.",
     "owner": "Platform Engineering",
-    "failure_domain": "External Dependency",
+    "failure_domain": "Internal Platform",
     "effort_story_points": 3,
-    "target_kpi": "Reduce OTP failure rate from 18% to <1.5% and eliminate auth drop-offs",
-    "expected_effectiveness": 0.85,
-    "expected_var_avoided_inr": 799079.9,
-    "validation_method": "Monitor SMS gateway delivery latency and authentication completion rate across a 7-day telemetry window.",
+    "target_kpi": "Reduce customer complaints related to Mobile Banking App by \u226550%",
+    "expected_effectiveness": 0.65,
+    "expected_var_avoided_inr": 73334.3,
+    "validation_method": "Evaluate 14-day pre/post telemetry error logs and customer issue recurrence.",
     "status": "NOT STARTED",
-    "created_at": "2026-08-18T07:37:27.940498+00:00",
+    "created_at": "2026-08-30T10:01:41.275150+00:00",
     "notes": null,
     "supporting_evidence": [
-      "SMS aggregator delivery report latencies >60s",
-      "Spike in expired OTP validation attempts"
+      "4 complaints occurred within the time window of telemetry exceptions."
     ],
     "missing_evidence": [
-      "Telecom carrier internal network logs"
+      "Full microservice logs",
+      "Detailed system resource metrics (CPU/Memory)"
     ],
-    "technical_anomaly": "Primary telecom SMS aggregator queue latency exceeds 65 seconds."
+    "technical_anomaly": "Anomalous telemetry events correlate with 4 out of 72 customer complaints."
   },
   {
-    "intervention_id": "INT-001",
-    "issue_id": "ISS-001",
+    "intervention_id": "INT-010",
+    "issue_id": "ISS-010",
+    "title": "Resilience & UX Remediation for Mobile Banking App Biometric Login",
+    "problem_statement": "Symptom: Customers report issues with Mobile Banking App affecting Biometric Login. Customers experience recurring friction in Authentication & Security (Mobile Banking App \u2014 Biometric Login).",
+    "root_cause_hypothesis": "The issue appears to be caused by a generic system anomaly or latency spike.",
+    "recommended_fix": "Deploy circuit breakers, add telemetry monitoring, and optimize client error handling for Biometric Login.",
+    "owner": "Platform Engineering",
+    "failure_domain": "Internal Platform",
+    "effort_story_points": 3,
+    "target_kpi": "Reduce customer complaints related to Mobile Banking App by \u226550%",
+    "expected_effectiveness": 0.65,
+    "expected_var_avoided_inr": 73334.3,
+    "validation_method": "Evaluate 14-day pre/post telemetry error logs and customer issue recurrence.",
+    "status": "NOT STARTED",
+    "created_at": "2026-08-30T10:01:41.275241+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "4 complaints occurred within the time window of telemetry exceptions."
+    ],
+    "missing_evidence": [
+      "Full microservice logs",
+      "Detailed system resource metrics (CPU/Memory)"
+    ],
+    "technical_anomaly": "Anomalous telemetry events correlate with 4 out of 106 customer complaints."
+  },
+  {
+    "intervention_id": "INT-002",
+    "issue_id": "ISS-002",
     "title": "UPI Async Idempotency & Auto-Reversal Polling",
-    "problem_statement": "Symptom: Customers report UPI transfers timing out after account debit without beneficiary credit. Customers experience recurring friction in Fund Transfer & Payments (UPI \u2014 Transaction Timeout Handling).",
-    "root_cause_hypothesis": "NPCI / Remitter bank switch timeout prevents synchronous completion acknowledgment, leaving transactions in debit-uncertain state without immediate auto-reversal polling.",
+    "problem_statement": "Symptom: Customers report UPI transactions timing out after debit or showing pending status without resolution. Customers experience recurring friction in Fund Transfer & Payments (UPI \u2014 Transaction Timeout Handling).",
+    "root_cause_hypothesis": "Internal UPI processor application encountered a database lock or thread pool exhaustion under load.",
+    "recommended_fix": "Implement asynchronous status polling with NPCI U30 timeout handler, configure client-side pending-state UI, and add auto-reversal reconciliation job within 15 minutes of debit.",
+    "owner": "Core Payments Engineering",
+    "failure_domain": "Internal Platform",
+    "effort_story_points": 5,
+    "target_kpi": "Reduce UPI timeout complaints by \u226550% and decrease debit-uncertainty support contacts by 60%",
+    "expected_effectiveness": 0.7,
+    "expected_var_avoided_inr": 59257.8,
+    "validation_method": "Compare 7-day pre/post NPCI U30 timeout rates and customer-reported debit uncertainty tickets in Zendesk/IVR.",
+    "status": "NOT STARTED",
+    "created_at": "2026-08-30T10:01:41.275265+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "3 complaints correlate with internal 500 database lock anomalies."
+    ],
+    "missing_evidence": [
+      "Database deadlock statistics during the incident window"
+    ],
+    "technical_anomaly": "Internal UPI processor service returned HTTP 500 error codes correlating with 3 complaints."
+  },
+  {
+    "intervention_id": "INT-006",
+    "issue_id": "ISS-006",
+    "title": "UPI Async Idempotency & Auto-Reversal Polling",
+    "problem_statement": "Symptom: Customers report UPI transactions timing out after debit or showing pending status without resolution. Customers experience recurring friction in Fund Transfer & Payments (UPI \u2014 Transaction Timeout Handling).",
+    "root_cause_hypothesis": "Partner bank switch or NPCI central gateway timeout is preventing timely transaction confirmation.",
     "recommended_fix": "Implement asynchronous status polling with NPCI U30 timeout handler, configure client-side pending-state UI, and add auto-reversal reconciliation job within 15 minutes of debit.",
     "owner": "Core Payments Engineering",
     "failure_domain": "External Dependency",
     "effort_story_points": 5,
     "target_kpi": "Reduce UPI timeout complaints by \u226550% and decrease debit-uncertainty support contacts by 60%",
     "expected_effectiveness": 0.7,
-    "expected_var_avoided_inr": 2183787.2,
+    "expected_var_avoided_inr": 39540.2,
     "validation_method": "Compare 7-day pre/post NPCI U30 timeout rates and customer-reported debit uncertainty tickets in Zendesk/IVR.",
     "status": "NOT STARTED",
-    "created_at": "2026-08-18T07:37:27.940621+00:00",
+    "created_at": "2026-08-30T10:01:41.275282+00:00",
     "notes": null,
     "supporting_evidence": [
-      "61/73 complaints match switch timeout telemetry",
-      "NPCI error code U30 spike during affected window",
-      "Latency exceeds 10s baseline threshold"
+      "2 customer complaints match NPCI timeout errors.",
+      "NPCI gateway latency exceeded the standard SLA threshold.",
+      "Specific error code signature (NPCI_U30/NPCI_U69/HTTP_504) detected."
     ],
     "missing_evidence": [
-      "Beneficiary bank internal settlement logs"
+      "Partner bank switch logs",
+      "NPCI network connection traces"
     ],
-    "technical_anomaly": "61 of 73 complaints correlate with HTTP 504 and NPCI U30 timeout codes with average latency of 12.4s."
+    "technical_anomaly": "NPCI/Partner bank gateway timeout codes (HTTP_400, HTTP_504, INVALID_REQ, NPCI_U30, NPCI_U69) and high response latency (>12s) correlate with 2 complaints."
   },
   {
-    "intervention_id": "INT-002",
-    "issue_id": "ISS-002",
-    "title": "Async PDF Rendering & Memory Cache Optimization",
-    "problem_statement": "Symptom: Users cannot download monthly PDF statements on mobile app. Customers experience recurring friction in Cards & Account Services (Credit Cards \u2014 Statement Download).",
-    "root_cause_hypothesis": "Blocking synchronous PDF rendering without Redis caching causes HTTP 504 gateway timeouts.",
-    "recommended_fix": "Migrate credit card statement PDF generation to an asynchronous background worker pool with Redis cache layer for high-concurrency billing cycle requests.",
+    "intervention_id": "INT-004",
+    "issue_id": "ISS-004",
+    "title": "UPI Async Idempotency & Auto-Reversal Polling",
+    "problem_statement": "Symptom: Customers report UPI transactions timing out after debit or showing pending status without resolution. Customers experience recurring friction in Fund Transfer & Payments (UPI \u2014 Transaction Timeout Handling).",
+    "root_cause_hypothesis": "Internal UPI processor application encountered a database lock or thread pool exhaustion under load.",
+    "recommended_fix": "Implement asynchronous status polling with NPCI U30 timeout handler, configure client-side pending-state UI, and add auto-reversal reconciliation job within 15 minutes of debit.",
+    "owner": "Core Payments Engineering",
+    "failure_domain": "Internal Platform",
+    "effort_story_points": 5,
+    "target_kpi": "Reduce UPI timeout complaints by \u226550% and decrease debit-uncertainty support contacts by 60%",
+    "expected_effectiveness": 0.7,
+    "expected_var_avoided_inr": 19822.6,
+    "validation_method": "Compare 7-day pre/post NPCI U30 timeout rates and customer-reported debit uncertainty tickets in Zendesk/IVR.",
+    "status": "NOT STARTED",
+    "created_at": "2026-08-30T10:01:41.275298+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "1 complaints correlate with internal 500 database lock anomalies."
+    ],
+    "missing_evidence": [
+      "Database deadlock statistics during the incident window"
+    ],
+    "technical_anomaly": "Internal UPI processor service returned HTTP 500 error codes correlating with 1 complaints."
+  },
+  {
+    "intervention_id": "INT-007",
+    "issue_id": "ISS-007",
+    "title": "Resilience & UX Remediation for Mobile Banking App Biometric Login",
+    "problem_statement": "Symptom: Customers report issues with Mobile Banking App affecting Biometric Login. Customers experience recurring friction in Authentication & Security (Mobile Banking App \u2014 Biometric Login).",
+    "root_cause_hypothesis": "The issue appears to be caused by a generic system anomaly or latency spike.",
+    "recommended_fix": "Deploy circuit breakers, add telemetry monitoring, and optimize client error handling for Biometric Login.",
     "owner": "Platform Engineering",
     "failure_domain": "Internal Platform",
     "effort_story_points": 3,
-    "target_kpi": "Reduce PDF statement download timeouts to <0.5% during month-end spike",
-    "expected_effectiveness": 0.8,
-    "expected_var_avoided_inr": 2309348.8,
-    "validation_method": "Monitor HTTP 504 errors on /api/v1/cards/statements during the next month-end billing peak.",
+    "target_kpi": "Reduce customer complaints related to Mobile Banking App by \u226550%",
+    "expected_effectiveness": 0.65,
+    "expected_var_avoided_inr": 18406.7,
+    "validation_method": "Evaluate 14-day pre/post telemetry error logs and customer issue recurrence.",
     "status": "NOT STARTED",
-    "created_at": "2026-08-18T07:37:27.940837+00:00",
+    "created_at": "2026-08-30T10:01:41.275321+00:00",
     "notes": null,
     "supporting_evidence": [
-      "High CPU/memory spikes on statement-worker service",
-      "HTTP 504 responses on /api/v1/cards/statements"
+      "1 complaints occurred within the time window of telemetry exceptions."
     ],
     "missing_evidence": [
-      "Client device OS memory logs"
+      "Full microservice logs",
+      "Detailed system resource metrics (CPU/Memory)"
     ],
-    "technical_anomaly": "Synchronous PDF generation worker threads exhaust memory buffer under month-end billing load."
+    "technical_anomaly": "Anomalous telemetry events correlate with 1 out of 52 customer complaints."
   },
   {
-    "intervention_id": "INT-005",
-    "issue_id": "ISS-005",
-    "title": "UIDAI e-KYC Timeout Resiliency & OCR Fallback",
-    "problem_statement": "Symptom: Onboarding drop-offs during Aadhaar e-KYC verification. Customers experience recurring friction in Onboarding & e-KYC (e-KYC \u2014 Aadhaar Biometric & OTP Verification).",
-    "root_cause_hypothesis": "Lack of asynchronous retry and alternate DigiLocker fallback during upstream UIDAI slowness.",
-    "recommended_fix": "Add intelligent retry with exponential backoff on UIDAI Aadhaar OTP verification and allow immediate DigiLocker / offline document upload fallback.",
-    "owner": "Compliance & Onboarding Ops",
+    "intervention_id": "INT-013",
+    "issue_id": "ISS-013",
+    "title": "UPI Async Idempotency & Auto-Reversal Polling",
+    "problem_statement": "Symptom: Customers report UPI transactions timing out after debit or showing pending status without resolution. Customers experience recurring friction in Fund Transfer & Payments (UPI \u2014 Transaction Timeout Handling).",
+    "root_cause_hypothesis": "Partner bank switch or NPCI central gateway timeout is preventing timely transaction confirmation.",
+    "recommended_fix": "Implement asynchronous status polling with NPCI U30 timeout handler, configure client-side pending-state UI, and add auto-reversal reconciliation job within 15 minutes of debit.",
+    "owner": "Core Payments Engineering",
     "failure_domain": "External Dependency",
     "effort_story_points": 5,
-    "target_kpi": "Increase onboarding completion rate by 25% and reduce KYC support tickets",
-    "expected_effectiveness": 0.75,
-    "expected_var_avoided_inr": 608991.0,
-    "validation_method": "Track e-KYC funnel drop-off rate and customer onboarding SLA breaches.",
+    "target_kpi": "Reduce UPI timeout complaints by \u226550% and decrease debit-uncertainty support contacts by 60%",
+    "expected_effectiveness": 0.7,
+    "expected_var_avoided_inr": 19822.6,
+    "validation_method": "Compare 7-day pre/post NPCI U30 timeout rates and customer-reported debit uncertainty tickets in Zendesk/IVR.",
     "status": "NOT STARTED",
-    "created_at": "2026-08-18T07:37:27.940959+00:00",
+    "created_at": "2026-08-30T10:01:41.275336+00:00",
     "notes": null,
     "supporting_evidence": [
-      "Upstream UIDAI 504 gateway timeouts",
-      "Funnel drop-off spikes at KYC step"
+      "1 customer complaints match NPCI timeout errors.",
+      "NPCI gateway latency exceeded the standard SLA threshold.",
+      "Specific error code signature (NPCI_U30/NPCI_U69/HTTP_504) detected."
     ],
     "missing_evidence": [
-      "UIDAI server status dashboard"
+      "Partner bank switch logs",
+      "NPCI network connection traces"
     ],
-    "technical_anomaly": "UIDAI upstream API latency exceeds 14 seconds causing gateway timeout."
+    "technical_anomaly": "NPCI/Partner bank gateway timeout codes (HTTP_504, NPCI_U30, NPCI_U69) and high response latency (>12s) correlate with 1 complaints."
+  },
+  {
+    "intervention_id": "INT-008",
+    "issue_id": "ISS-008",
+    "title": "Multi-Carrier SMS Fallback & WhatsApp OTP Routing",
+    "problem_statement": "Symptom: Customers report authentication / OTP rendering errors in the application interface. Customers experience recurring friction in Authentication & Security (Mobile Banking App \u2014 OTP / SMS Verification).",
+    "root_cause_hypothesis": "Client-side application build contains UI bugs preventing proper OTP entry input rendering.",
+    "recommended_fix": "Configure dynamic SMS gateway routing with automated failover from primary vendor to secondary telecom provider, and enable WhatsApp OTP fallback when latency exceeds 15 seconds.",
+    "owner": "Mobile Product Team",
+    "failure_domain": "Product / Client",
+    "effort_story_points": 3,
+    "target_kpi": "Reduce OTP failure rate from 18% to <1.5% and eliminate auth drop-offs",
+    "expected_effectiveness": 0.85,
+    "expected_var_avoided_inr": 24070.3,
+    "validation_method": "Monitor SMS gateway delivery latency and authentication completion rate across a 7-day telemetry window.",
+    "status": "NOT STARTED",
+    "created_at": "2026-08-30T10:01:41.275351+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "1 client-side app crashes or errors detected in validation logs."
+    ],
+    "missing_evidence": [
+      "Client app analytics metadata",
+      "OS version compatibility report"
+    ],
+    "technical_anomaly": "Client validation errors and rendering failure events correlate with 1 complaints."
   },
   {
     "intervention_id": "INT-003",
     "issue_id": "ISS-003",
-    "title": "Merchant Dynamic QR Validation & Soundbox Sync",
-    "problem_statement": "Symptom: Merchant QR payments show failure, leading to duplicate customer payments. Customers experience recurring friction in Fund Transfer & Payments (QR Payments \u2014 Soundbox & Merchant Confirmation).",
-    "root_cause_hypothesis": "Missing real-time fallback UI on customer app and merchant terminal leads to redundant payment retries.",
-    "recommended_fix": "Introduce offline payload caching and real-time WebSocket confirmation for merchant QR scanning to prevent double debit.",
-    "owner": "Core Payments Engineering",
+    "title": "Resilience & UX Remediation for IMPS / NEFT OTP / SMS Verification",
+    "problem_statement": "Symptom: Customers report authentication / OTP rendering errors in the application interface. Customers experience recurring friction in Fund Transfer & Payments (IMPS / NEFT \u2014 OTP / SMS Verification).",
+    "root_cause_hypothesis": "Client-side application build contains UI bugs preventing proper OTP entry input rendering.",
+    "recommended_fix": "Deploy circuit breakers, add telemetry monitoring, and optimize client error handling for OTP / SMS Verification.",
+    "owner": "Mobile Product Team",
     "failure_domain": "Product / Client",
-    "effort_story_points": 4,
-    "target_kpi": "Reduce merchant QR transaction failures by 65%",
+    "effort_story_points": 5,
+    "target_kpi": "Reduce customer complaints related to IMPS / NEFT by \u226550%",
     "expected_effectiveness": 0.65,
-    "expected_var_avoided_inr": 330809.44,
-    "validation_method": "Review QR payment completion telemetry and merchant contact rate.",
+    "expected_var_avoided_inr": 9906.0,
+    "validation_method": "Evaluate 14-day pre/post telemetry error logs and customer issue recurrence.",
     "status": "NOT STARTED",
-    "created_at": "2026-08-18T07:37:27.941255+00:00",
+    "created_at": "2026-08-30T10:01:41.275368+00:00",
     "notes": null,
     "supporting_evidence": [
-      "Duplicate transaction pairs with identical merchant ID within 90 seconds",
-      "Merchant terminal sync timeout events"
+      "0 client-side app crashes or errors detected in validation logs."
     ],
     "missing_evidence": [
-      "Soundbox hardware signal strength logs"
+      "Client app analytics metadata",
+      "OS version compatibility report"
     ],
-    "technical_anomaly": "WebSocket disconnection causes soundbox notification delay, prompting cashier to ask customer to re-scan."
+    "technical_anomaly": "Client validation errors and rendering failure events correlate with 0 complaints."
+  },
+  {
+    "intervention_id": "INT-001",
+    "issue_id": "ISS-001",
+    "title": "Resilience & UX Remediation for Debit Card OTP / SMS Verification",
+    "problem_statement": "Symptom: Customers report authentication / OTP rendering errors in the application interface. Customers experience recurring friction in Cards & Wallets (Debit Card \u2014 OTP / SMS Verification).",
+    "root_cause_hypothesis": "Client-side application build contains UI bugs preventing proper OTP entry input rendering.",
+    "recommended_fix": "Deploy circuit breakers, add telemetry monitoring, and optimize client error handling for OTP / SMS Verification.",
+    "owner": "Mobile Product Team",
+    "failure_domain": "Product / Client",
+    "effort_story_points": 5,
+    "target_kpi": "Reduce customer complaints related to Debit Card by \u226550%",
+    "expected_effectiveness": 0.65,
+    "expected_var_avoided_inr": 2386.15,
+    "validation_method": "Evaluate 14-day pre/post telemetry error logs and customer issue recurrence.",
+    "status": "NOT STARTED",
+    "created_at": "2026-08-30T10:01:41.275384+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "0 client-side app crashes or errors detected in validation logs."
+    ],
+    "missing_evidence": [
+      "Client app analytics metadata",
+      "OS version compatibility report"
+    ],
+    "technical_anomaly": "Client validation errors and rendering failure events correlate with 0 complaints."
+  },
+  {
+    "intervention_id": "INT-005",
+    "issue_id": "ISS-005",
+    "title": "Multi-Carrier SMS Fallback & WhatsApp OTP Routing",
+    "problem_statement": "Symptom: Customers report authentication / OTP rendering errors in the application interface. Customers experience recurring friction in Authentication & Security (Mobile Banking App \u2014 OTP / SMS Verification).",
+    "root_cause_hypothesis": "Client-side application build contains UI bugs preventing proper OTP entry input rendering.",
+    "recommended_fix": "Configure dynamic SMS gateway routing with automated failover from primary vendor to secondary telecom provider, and enable WhatsApp OTP fallback when latency exceeds 15 seconds.",
+    "owner": "Mobile Product Team",
+    "failure_domain": "Product / Client",
+    "effort_story_points": 3,
+    "target_kpi": "Reduce OTP failure rate from 18% to <1.5% and eliminate auth drop-offs",
+    "expected_effectiveness": 0.85,
+    "expected_var_avoided_inr": 3120.35,
+    "validation_method": "Monitor SMS gateway delivery latency and authentication completion rate across a 7-day telemetry window.",
+    "status": "NOT STARTED",
+    "created_at": "2026-08-30T10:01:41.275399+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "0 client-side app crashes or errors detected in validation logs."
+    ],
+    "missing_evidence": [
+      "Client app analytics metadata",
+      "OS version compatibility report"
+    ],
+    "technical_anomaly": "Client validation errors and rendering failure events correlate with 0 complaints."
+  },
+  {
+    "intervention_id": "INT-011",
+    "issue_id": "ISS-011",
+    "title": "UPI Async Idempotency & Auto-Reversal Polling",
+    "problem_statement": "Symptom: Customers report UPI transactions timing out after debit or showing pending status without resolution. Customers experience recurring friction in Fund Transfer & Payments (UPI \u2014 Transaction Timeout Handling).",
+    "root_cause_hypothesis": "Internal UPI processor application encountered a database lock or thread pool exhaustion under load.",
+    "recommended_fix": "Implement asynchronous status polling with NPCI U30 timeout handler, configure client-side pending-state UI, and add auto-reversal reconciliation job within 15 minutes of debit.",
+    "owner": "Core Payments Engineering",
+    "failure_domain": "Internal Platform",
+    "effort_story_points": 5,
+    "target_kpi": "Reduce UPI timeout complaints by \u226550% and decrease debit-uncertainty support contacts by 60%",
+    "expected_effectiveness": 0.7,
+    "expected_var_avoided_inr": 2569.7,
+    "validation_method": "Compare 7-day pre/post NPCI U30 timeout rates and customer-reported debit uncertainty tickets in Zendesk/IVR.",
+    "status": "NOT STARTED",
+    "created_at": "2026-08-30T10:01:41.275414+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "0 complaints correlate with internal 500 database lock anomalies."
+    ],
+    "missing_evidence": [
+      "Database deadlock statistics during the incident window"
+    ],
+    "technical_anomaly": "Internal UPI processor service returned HTTP 500 error codes correlating with 0 complaints."
+  },
+  {
+    "intervention_id": "INT-012",
+    "issue_id": "ISS-012",
+    "title": "Multi-Carrier SMS Fallback & WhatsApp OTP Routing",
+    "problem_statement": "Symptom: Customers report authentication / OTP rendering errors in the application interface. Customers experience recurring friction in Authentication & Security (Mobile Banking App \u2014 OTP / SMS Verification).",
+    "root_cause_hypothesis": "Client-side application build contains UI bugs preventing proper OTP entry input rendering.",
+    "recommended_fix": "Configure dynamic SMS gateway routing with automated failover from primary vendor to secondary telecom provider, and enable WhatsApp OTP fallback when latency exceeds 15 seconds.",
+    "owner": "Mobile Product Team",
+    "failure_domain": "Product / Client",
+    "effort_story_points": 3,
+    "target_kpi": "Reduce OTP failure rate from 18% to <1.5% and eliminate auth drop-offs",
+    "expected_effectiveness": 0.85,
+    "expected_var_avoided_inr": 3120.35,
+    "validation_method": "Monitor SMS gateway delivery latency and authentication completion rate across a 7-day telemetry window.",
+    "status": "NOT STARTED",
+    "created_at": "2026-08-30T10:01:41.275428+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "0 client-side app crashes or errors detected in validation logs."
+    ],
+    "missing_evidence": [
+      "Client app analytics metadata",
+      "OS version compatibility report"
+    ],
+    "technical_anomaly": "Client validation errors and rendering failure events correlate with 0 complaints."
+  },
+  {
+    "intervention_id": "INT-014",
+    "issue_id": "ISS-014",
+    "title": "Multi-Carrier SMS Fallback & WhatsApp OTP Routing",
+    "problem_statement": "Symptom: Customers report authentication / OTP rendering errors in the application interface. Customers experience recurring friction in Authentication & Security (Mobile Banking App \u2014 OTP / SMS Verification).",
+    "root_cause_hypothesis": "Client-side application build contains UI bugs preventing proper OTP entry input rendering.",
+    "recommended_fix": "Configure dynamic SMS gateway routing with automated failover from primary vendor to secondary telecom provider, and enable WhatsApp OTP fallback when latency exceeds 15 seconds.",
+    "owner": "Mobile Product Team",
+    "failure_domain": "Product / Client",
+    "effort_story_points": 3,
+    "target_kpi": "Reduce OTP failure rate from 18% to <1.5% and eliminate auth drop-offs",
+    "expected_effectiveness": 0.85,
+    "expected_var_avoided_inr": 3120.35,
+    "validation_method": "Monitor SMS gateway delivery latency and authentication completion rate across a 7-day telemetry window.",
+    "status": "NOT STARTED",
+    "created_at": "2026-08-30T10:01:41.275441+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "0 client-side app crashes or errors detected in validation logs."
+    ],
+    "missing_evidence": [
+      "Client app analytics metadata",
+      "OS version compatibility report"
+    ],
+    "technical_anomaly": "Client validation errors and rendering failure events correlate with 0 complaints."
+  },
+  {
+    "intervention_id": "INT-015",
+    "issue_id": "ISS-015",
+    "title": "Multi-Carrier SMS Fallback & WhatsApp OTP Routing",
+    "problem_statement": "Symptom: Customers report authentication / OTP rendering errors in the application interface. Customers experience recurring friction in Authentication & Security (Mobile Banking App \u2014 OTP / SMS Verification).",
+    "root_cause_hypothesis": "Client-side application build contains UI bugs preventing proper OTP entry input rendering.",
+    "recommended_fix": "Configure dynamic SMS gateway routing with automated failover from primary vendor to secondary telecom provider, and enable WhatsApp OTP fallback when latency exceeds 15 seconds.",
+    "owner": "Mobile Product Team",
+    "failure_domain": "Product / Client",
+    "effort_story_points": 3,
+    "target_kpi": "Reduce OTP failure rate from 18% to <1.5% and eliminate auth drop-offs",
+    "expected_effectiveness": 0.85,
+    "expected_var_avoided_inr": 3120.35,
+    "validation_method": "Monitor SMS gateway delivery latency and authentication completion rate across a 7-day telemetry window.",
+    "status": "NOT STARTED",
+    "created_at": "2026-08-30T10:01:41.275454+00:00",
+    "notes": null,
+    "supporting_evidence": [
+      "0 client-side app crashes or errors detected in validation logs."
+    ],
+    "missing_evidence": [
+      "Client app analytics metadata",
+      "OS version compatibility report"
+    ],
+    "technical_anomaly": "Client validation errors and rendering failure events correlate with 0 complaints."
   }
 ]

@@ -1,17 +1,17 @@
 [
   {
-    "outcome_id": "OUT-004",
-    "intervention_id": "INT-004",
-    "issue_id": "ISS-004",
-    "kpi_name": "Monthly UPI Timeout & Debit Complaints",
-    "pre_metric": 1284.0,
-    "post_metric": 472.0,
-    "target_metric": 642.0,
-    "improvement_pct": 63.2,
-    "target_achievement_pct": 126.4,
+    "outcome_id": "OUT-009",
+    "intervention_id": "INT-009",
+    "issue_id": "ISS-009",
+    "kpi_name": "Reduce customer complaints related to Mobile Banking App by \u226550%",
+    "pre_metric": 1000.0,
+    "post_metric": 350.0,
+    "target_metric": 500.0,
+    "improvement_pct": 65.0,
+    "target_achievement_pct": 130.0,
     "status": "VALIDATED",
     "requires_rca_reinvestigation": false,
-    "measured_at": "2026-08-18T07:37:27.944428+00:00",
-    "learning_insight": "Intervention successfully validated: 63.2% reduction in 'Monthly UPI Timeout & Debit Complaints' exceeded the target threshold (50.0% target)."
+    "measured_at": "2026-08-30T10:01:41.275598+00:00",
+    "learning_insight": "Intervention successfully validated: 65.0% reduction in 'Reduce customer complaints related to Mobile Banking App by \u226550%' exceeded the target threshold (50.0% target)."
   }
 ]
