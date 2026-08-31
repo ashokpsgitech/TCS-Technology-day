@@ -113,22 +113,25 @@ BankPulse AI includes a unified LLM layer supporting:
 
 ---
 
-## Interactive Streamlit Application (`app_decision.py`)
+## Master Enterprise Web Application (`app.py`)
 
-Run the full interactive decision dashboard:
+Run the full 4-member integrated enterprise platform:
 ```bash
-streamlit run app_decision.py
+python -m streamlit run app.py
 ```
 
-### Dashboard Tabs Overview
+### Master Dashboard 7-Tab Overview
 
-| Tab | Feature | Description |
+| Tab | Platform Module | Interactive Capabilities |
 |---|---|---|
-| 🎯 **Prioritized Action Backlog** | Ranked Interventions & Explainability | Displays the 2D prioritization model, VaR transparency cards, "Why Not #1?" gap analysis, sensitivity triggers, and recommended fixes. |
-| 🔮 **What-If Simulator** | Scenario Modeler | Interactive sliders for Defect Reduction %, Story Points, and Implementation Days with real-time ROI and Waterfall charts. |
-| 🔴 **Live Incident Spiker** | Dynamic Re-ranking | Inject synthetic production anomalies (🔴 SMS OTP Outage, 🔴 NPCI Switch Failure) to observe real-time backlog re-ranking. |
-| ✍️ **Governance & Overrides** | Human-in-the-Loop | Apply manual priority overrides with audit logs (RBI compliance, Executive escalation, Brand risk). |
-| 🔄 **Outcome Calibration** | Closed-Loop Verification | Record pre/post metrics, validate against target KPIs, and feed outcomes into the Calibration Engine. |
+| 📥 **1. Customer Intelligence & PII Lab** | Member 1 | Live Raw vs Sanitized complaint inspection (`[REDACTED_PHONE]`, `[REDACTED_UPI]`), channel breakdown charts, and KMeans cluster discovery table. |
+| 📡 **2. APM Telemetry & EVI Studio** | Member 2 | Operational telemetry timeline overlaying complaint surges on APM latency/error spikes, with real-time Evidence Verification Index (EVI %) gauge. |
+| 🔬 **3. Root-Cause Analysis (RCA)** | Member 2 | Failure domain distribution and structured RCA cards with supporting vs missing evidence and validation actions. |
+| 🎯 **4. 2D Prioritized Action Backlog** | Member 3 | 2D Scatter Matrix (`Problem Priority` vs `Decision Confidence`), VaR transparency cards, "Why Not #1?" gap analysis, and sensitivity triggers. |
+| 🔮 **5. What-If Scenario Simulator** | Member 3 | Interactive sliders for Defect Reduction %, Story Points, and Implementation Days with real-time ROI waterfall charts. |
+| 🔴 **6. Live Incidents & Governance** | Members 2 & 3 | Inject synthetic outages (🔴 SMS OTP Outage, 🔴 NPCI Switch Failure) to observe real-time re-ranking, plus human override audit logging. |
+| 🔄 **7. Closed-Loop Outcomes & Calibration** | Member 3 | Record pre/post metrics, validate against target KPIs, and feed empirical outcomes into the Historical Calibration Memory Store. |
+
 
 ---
 
@@ -190,24 +193,24 @@ GEMINI_API_KEY=your_gemini_api_key_here
 ```
 *(If omitted, BankPulse AI runs automatically in high-fidelity deterministic rule-based mode).*
 
-### 3. Run Test Suite
+### 3. Run Full Test Suite (25 Tests)
 ```bash
-pytest tests/test_member3.py -v
+python -m pytest tests/ -v
 ```
 
-### 4. Launch Interactive Streamlit Dashboard
+### 4. Launch Master Enterprise Dashboard (All 4 Members)
 ```bash
-streamlit run app_decision.py
+python -m streamlit run app.py
 ```
 
-### 5. Run CLI Interactive Pipeline Demo
+### 5. Execute Full Intelligence Pipeline
 ```bash
-python demo_member3.py
+python run_pipeline.py
 ```
 
-### 6. Generate Deliverables for Member 4
+### 6. Run Decision Engine Standalone Tool (Member 3)
 ```bash
-python member3_decision/deliverables.py
+python -m streamlit run app_decision.py
 ```
 
 ---
